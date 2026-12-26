@@ -42,7 +42,16 @@ if [ "$PUSH" = 1 ]; then
   git push -q origin main || die "couldn't push main to origin."
 fi
 
-before="$(git rev-parse HEAD)"
+# Where sob stood before upstream came in. Kept in .git until a run gets to
+# the report, so a run that stops after the merge (a conflict, a failed
+# check) still reports the whole range the next time.
+base_file="$(git rev-parse --git-path sob-sync-base)"
+before=""
+[ -f "$base_file" ] && before="$(cat "$base_file")"
+if [ -z "$before" ] || ! git merge-base --is-ancestor "$before" HEAD 2> /dev/null; then
+  before="$(git rev-parse HEAD)"
+  echo "$before" > "$base_file"
+fi
 if ! git merge -q --no-edit main > /dev/null 2>&1; then
   conflicted="$(git diff --name-only --diff-filter=U)"
   [ -n "$conflicted" ] || die "merging main into sob failed."
@@ -67,6 +76,7 @@ if [ "$BUILD" = 1 ]; then
 fi
 
 if [ "$before" = "$after" ]; then
+  rm -f "$base_file"
   echo "already up to date"
   exit 0
 fi
@@ -91,3 +101,4 @@ else
   echo "touches SOB:"
   printf '%s' "$touches"
 fi
+rm -f "$base_file"

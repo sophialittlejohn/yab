@@ -78,7 +78,11 @@ into `sob`, checks the hooks, builds, checks the built app is still SOB
 (bundle id and data folder) and runs SOB's tests. It refuses, changing
 nothing, when you're not on `sob`, the tree isn't clean, there's no
 `upstream` remote, or upstream rewrote its history. On a conflict it lists
-the files and leaves the merge for you to resolve.
+the files and leaves the merge for you to resolve. If a check fails after
+the merge (hooks, build, plist, tests), the merge stays committed: fix it in
+a commit and run the sync again. Until a run reaches its report, the sync
+remembers where `sob` stood before the merge (`.git/sob-sync-base`), so the
+rerun still reports everything that came in.
 
 At the end it prints `range: <old>..<new>`, the commits `from upstream:`,
 and `touches SOB:`, the upstream commits that changed a hooked file (or

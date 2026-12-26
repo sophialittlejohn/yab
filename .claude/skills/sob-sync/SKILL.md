@@ -24,8 +24,10 @@ several minutes; run it in the background and wait for it to finish.
   on SOB hook lines or the `build.sh` rename. Keep upstream's change and
   re-apply the SOB line. Then run `scripts/sob/hooks.sh`, commit the merge
   (`git commit --no-edit`), and run the sync again.
-- If the build, the plist check or SOB's tests fail, find the upstream change
-  that caused it before suggesting a fix.
+- If `hooks.sh` reports `missing:` or `unlisted:`, or the build, the plist
+  check or SOB's tests fail, the merge is already committed on `sob`. Find
+  the upstream change that caused it, fix it in a commit, and run the sync
+  again. The rerun still reports the whole range from before the merge.
 
 If it prints `already up to date`, say so and stop.
 

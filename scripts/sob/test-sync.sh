@@ -128,4 +128,24 @@ sync
 conflicts="$(echo "$OUT" | sed -n '/^conflicts:/,$p')"
 if [ "$RC" = 1 ] && [[ "$conflicts" == *"App.swift"* ]] && [ -f "$WORK/.git/MERGE_HEAD" ]; then pass "$c"; else fail "$c" "rc=$RC"; fi
 
+c="report after a conflict"; setup afterconflict
+upstream_commit "upstream: rename two" App.swift 's/^two$/TWO/'
+sync
+printf '%s\n' "one" "two() // SOB hook" "three" "four" "five" "six" "seven" "eight" "nine" > "$WORK/App.swift"
+git -C "$WORK" add App.swift && git -C "$WORK" commit -q --no-edit
+sync
+if [ "$RC" = 0 ] && has "range: " && ! has "already up to date" \
+  && [[ "$OUT" == *"upstream: rename two (App.swift)"* ]]; then pass "$c"; else fail "$c" "rc=$RC"; fi
+
+c="report after a failed check"; setup afterfail
+upstream_commit "upstream: marks other" Other.swift 's/other/other() \/\/ SOB hook/'
+sync
+first_rc="$RC"
+sed -i '' 's/^| `App.swift` | 1 | test hook |$/&\
+| `Other.swift` | 1 | test hook |/' "$WORK/SOB.md"
+git -C "$WORK" commit -q -am "sob: list the new hook"
+sync
+if [ "$first_rc" != 0 ] && [ "$RC" = 0 ] && has "range: " && ! has "already up to date" \
+  && has "upstream: marks other"; then pass "$c"; else fail "$c" "first rc=$first_rc rc=$RC"; fi
+
 exit "$FAILED"
