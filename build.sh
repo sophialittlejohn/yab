@@ -166,10 +166,10 @@ NAME="yab"
 if [ "$STEP" = "app" ]; then
   # SOB fork: its own name, bundle id and data folder (YabDataName, read
   # by Store.name), so it never shares settings or keychain items with Yab.
-  DISPLAY_NAME="SOB"
-  USER_DISPLAY_NAME="SOB"
-  BUNDLE_ID="io.github.sophialittlejohn.sob.dev"
-  DATA_NAME_KEY="<key>YabDataName</key><string>Yab SOB</string>"
+  DISPLAY_NAME="SOB" # SOB hook
+  USER_DISPLAY_NAME="SOB" # SOB hook
+  BUNDLE_ID="io.github.sophialittlejohn.sob.dev" # SOB hook
+  DATA_NAME_KEY="<key>YabDataName</key><string>Yab SOB</string>" # SOB hook
   if [ "${YAB_LAUNCH_PREVIEW:-}" = 1 ]; then
     BUNDLE_ID="dev.serafim.fast.launcharrival.dev"
   fi

@@ -1,0 +1,67 @@
+# SOB
+
+SOB is Sophia's browser, built from [Yab](https://github.com/yetanotherbrowser/yab).
+Yab stays the base: SOB takes every upstream fix and feature, and adds its
+own features on top. SOB adds; it never rewrites how Yab works.
+
+This file is for people and agents alike. Read it before changing anything
+in this fork. The design behind it:
+`docs/superpowers/specs/2026-12-26-sob-fork-design.md`.
+
+## Branches
+
+- `main` is an exact copy of upstream's `main`. Never commit to it.
+- `sob` is SOB itself: the branch you build, use and work on. Bigger
+  features can get their own branch off `sob` and merge back.
+
+## Where SOB's things go
+
+| What | Where |
+|---|---|
+| Swift code | `Sources/Fast/SOB/` (compiled into the app, sees every Yab type) |
+| Tests | `Tests/FastTests/SOB/`, types named `SOB…Tests` |
+| Fork scripts | `scripts/sob/` |
+| The sync skill | `.claude/skills/sob-sync/` |
+
+Every SOB type and top-level name starts with `SOB`, so a type upstream adds
+later can't clash with ours. Prefer adding to overriding: new views, new
+commands, new settings sections, `extension`s of Yab's types.
+
+## Hooks
+
+A hook is the only kind of edit SOB makes to a Yab file: a **single line**
+that ends with the marker `SOB hook` in that file's comment syntax
+(`// SOB hook`, `# SOB hook`, `<!-- SOB hook -->`). In Swift it calls a
+static function on `SOBHooks` (`Sources/Fast/SOB/SOBHooks.swift`). Add a hook
+only when a feature needs one, and add its row here in the same commit.
+`scripts/sob/hooks.sh` checks this table against the markers in the code.
+
+| File | Hooks | What for |
+|---|---|---|
+| `build.sh` | 4 | SOB's name, bundle id and data folder. Also adds `${DATA_NAME_KEY:-}` to the Info.plist heredoc (unmarkable; sync.sh checks the built plist) |
+| `CLAUDE.md` | 1 | Points agents at SOB.md |
+
+## Features
+
+Every SOB feature ships with tests in `Tests/FastTests/SOB/` and a line here.
+The tests are what let a sync catch an upstream change that still compiles
+but breaks SOB.
+
+None yet.
+
+## Building and design rules
+
+Yab's `AGENTS.md` holds the build, test and design rules; they apply to SOB.
+Skip what it says about the maintainers' own infrastructure (the build farm,
+`./farm`, release and stand scripts): SOB doesn't use it.
+
+- `./build.sh` builds `build/SOB.app` (bundle id
+  `io.github.sophialittlejohn.sob.dev`, data in "Yab SOB").
+- `swift test --filter SOB` runs SOB's tests.
+- Upstream's `.claude/settings.json` runs `./design-check` after an agent
+  edits a Swift file. It applies to SOB's files too, so SOB's UI stays on
+  Yab's design system. Don't edit that file.
+
+## Syncing with upstream
+
+Run the `/sob-sync` skill in Claude Code, or `scripts/sob/sync.sh` by hand.
