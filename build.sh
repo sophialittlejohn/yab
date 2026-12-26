@@ -164,9 +164,12 @@ trap ran EXIT
 # own name (Store.name). The executable is yab in both.
 NAME="yab"
 if [ "$STEP" = "app" ]; then
-  DISPLAY_NAME="yab Dev"
-  USER_DISPLAY_NAME="Yab Dev"
-  BUNDLE_ID="dev.serafim.fast.dev"
+  # SOB fork: its own name, bundle id and data folder (YabDataName, read
+  # by Store.name), so it never shares settings or keychain items with Yab.
+  DISPLAY_NAME="SOB"
+  USER_DISPLAY_NAME="SOB"
+  BUNDLE_ID="io.github.sophialittlejohn.sob.dev"
+  DATA_NAME_KEY="<key>YabDataName</key><string>Yab SOB</string>"
   if [ "${YAB_LAUNCH_PREVIEW:-}" = 1 ]; then
     BUNDLE_ID="dev.serafim.fast.launcharrival.dev"
   fi
@@ -598,6 +601,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleLocalizations</key><array><string>en</string></array>
   <key>CFBundleExecutable</key><string>$NAME</string>
   <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
+  ${DATA_NAME_KEY:-}
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$BUILD</string>
