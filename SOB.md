@@ -64,4 +64,22 @@ Skip what it says about the maintainers' own infrastructure (the build farm,
 
 ## Syncing with upstream
 
-Run the `/sob-sync` skill in Claude Code, or `scripts/sob/sync.sh` by hand.
+Run the `/sob-sync` skill in Claude Code, or `scripts/sob/sync.sh` by hand,
+on `sob` with a clean tree:
+
+```bash
+scripts/sob/sync.sh            # sync, build, check, test; pushes main to origin
+scripts/sob/sync.sh --no-push  # the same without pushing main
+scripts/sob/sync.sh --no-build # skip build, plist check and tests
+```
+
+It fetches upstream, fast-forwards `main` to `upstream/main`, merges `main`
+into `sob`, checks the hooks, builds, checks the built app is still SOB
+(bundle id and data folder) and runs SOB's tests. It refuses, changing
+nothing, when you're not on `sob`, the tree isn't clean, there's no
+`upstream` remote, or upstream rewrote its history. On a conflict it lists
+the files and leaves the merge for you to resolve.
+
+At the end it prints `range: <old>..<new>`, the commits `from upstream:`,
+and `touches SOB:`, the upstream commits that changed a hooked file (or
+`none`); or `already up to date`. It never pushes `sob`.
