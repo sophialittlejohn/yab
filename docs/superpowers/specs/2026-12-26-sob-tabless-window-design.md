@@ -64,9 +64,11 @@ One file, `Sources/Fast/SOB/SOBTabless.swift`, and one hook.
   any setting is read:
   `SOBTabless.prepare(Store.settings) // SOB hook`
 - **`SOBTabless.prepare(_ store: UserDefaults)`** does two things:
-  - Registers defaults (`store.register(defaults:)`), so they apply only
-    where Sophia has never chosen: `sidebar` = true, `field.compact` = true,
-    `field.arc` = true.
+  - Writes defaults only where the key is absent, so they apply only where
+    Sophia has never chosen: `sidebar` = true, `field.compact` = true,
+    `field.arc` = true. (Not `register(defaults:)`: registered defaults are
+    the whole process's and reached every other settings store, found
+    2026-12-26 when they broke Yab's own FieldStyleTests.)
   - Sets `sidebar.shut` = true outright, so every launch starts with the
     column put away, even if she left it out last time. Within a session it
     stays wherever ⌘S puts it.

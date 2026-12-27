@@ -21,6 +21,19 @@ struct SOBTablessTests {
         }
     }
 
+    /// Registered defaults are the whole process's, not one store's: they
+    /// reached Yab's own FieldStyleTests (2026-12-26). SOB's touch only the
+    /// store it is given.
+    @Test func anotherStoreIsUntouched() {
+        withStore { store in
+            SOBTabless.apply(to: store, firstThisLaunch: true)
+            withStore { other in
+                #expect(FieldStyle.read(from: other) == .full)
+                #expect(other.object(forKey: "sidebar") == nil)
+            }
+        }
+    }
+
     @Test(arguments: [FieldStyle.full, .compact])
     func herFieldStyleStays(_ style: FieldStyle) {
         withStore { store in

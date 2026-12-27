@@ -14,7 +14,7 @@
 
 - SOB rules from `SOB.md`: SOB code in `Sources/Fast/SOB/`, tests in `Tests/FastTests/SOB/`, type names prefixed `SOB`.
 - A hook is one line in a Yab file, carrying the comment `// SOB hook`, and listed in SOB.md's Hooks table; `scripts/sob/hooks.sh` must agree.
-- Defaults only where Sophia never chose: `sidebar` = true, `field.compact` = true, `field.arc` = true, via `register(defaults:)`.
+- Defaults only where Sophia never chose: `sidebar` = true, `field.compact` = true, `field.arc` = true, written where the key is absent (not `register(defaults:)`, which is process-wide; see the ledger).
 - The one forced setting: `sidebar.shut` = true, once per launch.
 - Work on the `sob` branch. Commits unsigned (repo-local `commit.gpgsign=false`), messages end `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. No push without Sophia's okay.
 - Don't edit `.claude/settings.json`; its design-check hook runs on edited Swift files and must stay clean.
@@ -139,7 +139,7 @@ Expected: `build/SOB.app` built. Then quit SOB, launch `build/SOB.app`, and chec
 - no column and no strip; the page fills the window
 - ⌘T: the wide Arc bar, open tabs listed with "Switch to Tab"
 - ⌘S: the column comes back; quit and relaunch: it's put away again
-- `defaults read io.github.sophialittlejohn.sob.dev field.arc` prints nothing set (a registered default is not written)
+- `defaults read io.github.sophialittlejohn.sob.dev field.arc` prints `1` (written once, as it was absent)
 
 - [ ] **Step 6: Commit**
 

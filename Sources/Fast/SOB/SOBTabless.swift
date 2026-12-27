@@ -21,7 +21,11 @@ enum SOBTabless {
 
     static func apply(to store: UserDefaults, firstThisLaunch: Bool) {
         // Yab's own keys (Prefs.swift: FieldStyle, sidebar, sidebar.shut).
-        store.register(defaults: ["sidebar": true, "field.compact": true, "field.arc": true])
+        // Written where absent, not registered: registered defaults are the
+        // whole process's, and reached every other store Yab opens.
+        for key in ["sidebar", "field.compact", "field.arc"] where store.object(forKey: key) == nil {
+            store.set(true, forKey: key)
+        }
         if firstThisLaunch { store.set(true, forKey: "sidebar.shut") }
     }
 }
