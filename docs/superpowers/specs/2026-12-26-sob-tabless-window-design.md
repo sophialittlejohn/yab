@@ -1,6 +1,6 @@
 # SOB tabless window
 
-Status: draft for Sophia's approval · 2026-12-26
+Status: approved by Sophia · 2026-12-26
 
 ## Why
 
@@ -93,8 +93,9 @@ One file, `Sources/Fast/SOB/SOBTabless.swift`, and one hook.
 
 ## Left to the builder
 
-- Whether `prepare` needs to run on the main thread or be idempotent against
-  `SyncCenter`'s second `Preferences()` (SyncCenter.swift:1931). Forcing
-  `sidebar.shut` there too is harmless, but check it.
+- Settled in planning: `SyncCenter` builds a second `Preferences()` mid-session
+  (SyncCenter.swift:1931), so `sidebar.shut` is forced only on the first
+  `prepare` of a launch; and `prepare` does nothing under `Store.testing`, so
+  Yab's own unit tests keep their settings.
 - Checking that the build and `swift test --filter SOB` pass, and that the
   ledger check (`scripts/sob/hooks.sh`) agrees.
