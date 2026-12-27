@@ -1069,6 +1069,7 @@ final class Preferences: ObservableObject, Relaying {
         didSet { store.set(floatsAway, forKey: "float.away") }
     }
     init() {
+        SOBTabless.prepare(store) // SOB hook
         // Glass from Settings › Experimental, put in the looks first.
         Spaces.glazeOnce()
         showsPlayer = store.object(forKey: "player.shown") as? Bool ?? true

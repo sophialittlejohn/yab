@@ -40,6 +40,7 @@ only when a feature needs one, and add its row here in the same commit.
 |---|---|---|
 | `build.sh` | 4 | SOB's name, bundle id and data folder. Also adds `${DATA_NAME_KEY:-}` to the Info.plist heredoc (unmarkable; sync.sh checks the built plist) |
 | `CLAUDE.md` | 1 | Points agents at SOB.md |
+| `Sources/Fast/Prefs.swift` | 1 | Tabless window: SOB's defaults and the column put away at launch (SOBTabless) |
 
 ## Features
 
@@ -47,7 +48,7 @@ Every SOB feature ships with tests in `Tests/FastTests/SOB/` and a line here.
 The tests are what let a sync catch an upstream change that still compiles
 but breaks SOB.
 
-None yet.
+- **Tabless window** (SOBTabless): field style Arc and tabs in a column by default; the column put away at each launch, ⌘S brings it back. Spec: docs/superpowers/specs/2026-12-26-sob-tabless-window-design.md
 
 ## Building and design rules
 

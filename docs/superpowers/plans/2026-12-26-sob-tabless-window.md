@@ -108,12 +108,12 @@ git commit -m "feat(sob): tabless window defaults"
 **Interfaces:**
 - Consumes: `SOBTabless.prepare(_ store: UserDefaults)` from Task 1.
 
-- [ ] **Step 1: Record the baseline**
+- [x] **Step 1: Record the baseline**
 
 Run: `cd ~/Code/yab && swift test > build/sob-test-before.log 2>&1; tail -5 build/sob-test-before.log`
 Expected: a pass/fail count to compare against in Step 4 (Yab's suite may have failures of its own; they are the baseline, not findings).
 
-- [ ] **Step 2: Add the hook and check the ledger catches it**
+- [x] **Step 2: Add the hook and check the ledger catches it**
 
 Add as the first line of `Preferences.init()`, before `Spaces.glazeOnce()`:
 `SOBTabless.prepare(store) // SOB hook`
@@ -121,18 +121,18 @@ Add the `Store.testing` guard to `prepare` (return at once while testing).
 Run: `cd ~/Code/yab && scripts/sob/hooks.sh`
 Expected: exit 1, `unlisted: Sources/Fast/Prefs.swift (1)`.
 
-- [ ] **Step 3: Update SOB.md**
+- [x] **Step 3: Update SOB.md**
 
 Hooks table row: `` | `Sources/Fast/Prefs.swift` | 1 | Tabless window: SOB's defaults and the column put away at launch (SOBTabless) | ``. Features list: replace "None yet." with `- **Tabless window** (SOBTabless): field style Arc and tabs in a column by default; the column put away at each launch, ⌘S brings it back. Spec: docs/superpowers/specs/2026-12-26-sob-tabless-window-design.md`.
 Run: `cd ~/Code/yab && scripts/sob/hooks.sh`
 Expected: `hooks: 6 in 3 files, ledger agrees`.
 
-- [ ] **Step 4: Run Yab's whole test suite**
+- [x] **Step 4: Run Yab's whole test suite**
 
 Run: `cd ~/Code/yab && swift test > build/sob-test-after.log 2>&1; tail -5 build/sob-test-after.log`
 Expected: the same count as Step 1. Any test failing here but not there is a finding against Review Focus 2.
 
-- [ ] **Step 5: Build and check the app**
+- [x] **Step 5: Build and check the app**
 
 Run: `cd ~/Code/yab && ./build.sh`
 Expected: `build/SOB.app` built. Then quit SOB, launch `build/SOB.app`, and check by screenshot:
@@ -141,7 +141,7 @@ Expected: `build/SOB.app` built. Then quit SOB, launch `build/SOB.app`, and chec
 - ⌘S: the column comes back; quit and relaunch: it's put away again
 - `defaults read io.github.sophialittlejohn.sob.dev field.arc` prints `1` (written once, as it was absent)
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add Sources/Fast/Prefs.swift Sources/Fast/SOB/SOBTabless.swift SOB.md docs/superpowers/plans/2026-12-26-sob-tabless-window.md
