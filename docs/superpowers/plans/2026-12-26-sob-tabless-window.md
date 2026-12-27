@@ -41,7 +41,7 @@
   - `static func apply(to store: UserDefaults, firstThisLaunch: Bool)`: registers the three defaults; when `firstThisLaunch`, sets `sidebar.shut` = true.
   - `static func prepare(_ store: UserDefaults)`: the hook's entry. Calls `apply` with `firstThisLaunch` true on its first call in the process, false after (a private static flag). Does nothing while `Store.testing` (added in Task 2; Task 1 may leave it out).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 In `SOBTablessTests.swift`, `@testable import Fast`, `import Foundation`, `import Testing`. A helper makes a fresh suite named `"sob.tabless.test.\(UUID().uuidString)"` and removes its persistent domain when the test ends. Tests:
 
@@ -71,26 +71,26 @@ In `SOBTablessTests.swift`, `@testable import Fast`, `import Foundation`, `impor
 }
 ```
 
-- [ ] **Step 2: Run the tests to verify they fail**
+- [x] **Step 2: Run the tests to verify they fail**
 
 Run: `cd ~/Code/yab && swift test --filter SOBTablessTests 2>&1 | tail -20`
 Expected: build error "cannot find 'SOBTabless' in scope".
 
-- [ ] **Step 3: Implement `SOBTabless` in `Sources/Fast/SOB/SOBTabless.swift`**
+- [x] **Step 3: Implement `SOBTabless` in `Sources/Fast/SOB/SOBTabless.swift`**
 
 A doc comment saying what it is and pointing at the spec. `apply` uses one `store.register(defaults:)` call with the three keys, then `store.set(true, forKey: "sidebar.shut")` when `firstThisLaunch`. Keys are Yab's, as strings: they are Yab's storage names (Prefs.swift:131-144, 379-395).
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 Run: `cd ~/Code/yab && swift test --filter SOB 2>&1 | tail -20`
 Expected: all SOB tests pass (5 new and `sobFolderCompilesIntoTheApp`).
 
-- [ ] **Step 5: Run design-check on the new files**
+- [x] **Step 5: Run design-check on the new files**
 
 Run: `cd ~/Code/yab && ./design-check --file Sources/Fast/SOB/SOBTabless.swift && ./design-check --file Tests/FastTests/SOB/SOBTablessTests.swift`
 Expected: no findings.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add Sources/Fast/SOB/SOBTabless.swift Tests/FastTests/SOB/SOBTablessTests.swift
