@@ -1,6 +1,6 @@
 # SOB Glass look
 
-Status: draft for Sophia's approval · 2026-12-27
+Status: approved by Sophia · 2026-12-27
 
 ## Why
 
