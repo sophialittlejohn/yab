@@ -111,6 +111,7 @@ struct ColorEditor: View {
                     .overlay(alignment: .topTrailing) { if let corner { corner } }
                 if multiple {
                     LookPresetRow(width: width, first: $first, plain: plain == nil ? nil : pickPlain) { pickPreset($0) }
+                    SOBGlassRow { pickPreset($0) } // SOB hook
                 }
             }
             VStack(spacing: 4) { wave; dots }

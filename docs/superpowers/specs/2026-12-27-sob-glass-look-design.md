@@ -59,21 +59,22 @@ Two files in `Sources/Fast/SOB/`, two hooks.
 
 ### The Glass presets
 
-- **`SOBGlass.swift`**: `enum SOBGlass` with
-  `static let page: LookPresets.Page`, named "Glass", five presets in this
-  order (main, then links, from sophia-browser `src/shared/background.ts`
-  and the Glass spec):
+- **`SOBGlass.swift`**: `enum SOBGlass` with `static let presets`, the five
+  named presets in this order (main, then links, from sophia-browser
+  `src/shared/background.ts` and the Glass spec):
   - Fog `CFD6E1` · `E7E9ED`, `E6DCCF`
   - Slate `64748B` · `94A3B8`, `CBD5E1`
   - Night `0F172A` · `1E293B`, `3B4256`
   - Sage `C7D6CC` · `E8EEE9`, `C9D8E4`
   - Sand `E9DCCB` · `F5EFE7`, `D9C7B3`
-- **Hook** in LookHarmony.swift, the line that opens `static let pages`:
-  the Glass page goes first, so the row opens near it and Grays stays last
-  (`plainAt` reads the last page).
-- **Tests:** the Glass page is first in `LookPresets.pages` with those five
-  presets; Grays is still last and `plainAt` still points at white;
-  `LookPresets.index(of:colors:)` finds Fog from its colors.
+
+  and `SOBGlassRow`, the five dots drawn as Yab's preset row draws its own.
+- **Hook** in SpaceLook.swift, under `LookPresetRow` in the Look card:
+  `SOBGlassRow { pickPreset($0) } // SOB hook`, so a Glass dot is picked
+  exactly as a Yab preset is. (Not a page of `LookPresets.pages`: found
+  2026-12-27 that Yab's row pages by nine and its LookCardTests count five
+  pages of nine.)
+- **Tests:** the five presets and names; Yab's preset pages untouched.
 
 ### The pill
 

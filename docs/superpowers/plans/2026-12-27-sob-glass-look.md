@@ -4,7 +4,7 @@
 
 **Goal:** Glass's five backgrounds as a row in Yab's Look card, and a pill (lock, domain, Ask) over the page.
 
-**Architecture:** `SOBGlass` supplies a `LookPresets.Page` that one hook puts first in Yab's preset pages. `SOBPill` is a SwiftUI view, overlaid on each page by one hook in App.swift's `half(_:)`; what it shows comes from a pure `SOBPill.Content`.
+**Architecture:** `SOBGlass` supplies the five presets and `SOBGlassRow`, which one hook puts under Yab's preset row in the Look card (see the ledger ruling: not a page of Yab's presets). `SOBPill` is a SwiftUI view, overlaid on each page by one hook in App.swift's `half(_:)`; what it shows comes from a pure `SOBPill.Content`.
 
 **Tech Stack:** Swift (Swift 6 toolchain, Swift 5 language mode), SwiftUI, Swift Testing.
 
@@ -38,7 +38,7 @@
 **Interfaces:**
 - Produces: `enum SOBGlass { static let page: LookPresets.Page }`.
 
-- [ ] **Step 1: Write the failing tests** (`@testable import Fast`, Swift Testing)
+- [x] **Step 1: Write the failing tests** (`@testable import Fast`, Swift Testing)
 
 ```swift
 @Test func glassIsTheFirstPage() {
@@ -64,26 +64,26 @@
 }
 ```
 
-- [ ] **Step 2: Run to verify they fail**
+- [x] **Step 2: Run to verify they fail**
 
 Run: `cd ~/Code/yab && swift test --filter SOBGlassTests 2>&1 | grep -E "error:|✘|✔ Test run" | head`
 Expected: build error "cannot find 'SOBGlass' in scope".
 
-- [ ] **Step 3: Implement `SOBGlass.page`, then the hook**
+- [x] **Step 3: Implement `SOBGlass.page`, then the hook**
 
 `SOBGlass.page = LookPresets.Page(name: "Glass", presets: [...])` with the Global Constraints values, a doc comment naming the source (sophia-browser `src/shared/background.ts`, Glass spec §5.1). Hook: change `static let pages: [Page] = [` to `static let pages: [Page] = [SOBGlass.page, // SOB hook`.
 
-- [ ] **Step 4: Run to verify they pass, and Yab's look tests still do**
+- [x] **Step 4: Run to verify they pass, and Yab's look tests still do**
 
 Run: `cd ~/Code/yab && swift test --filter "SOB|Look" 2>&1 | grep -E "✘|Test run with"`
 Expected: `✔ Test run with N tests … passed`, no ✘.
 
-- [ ] **Step 5: SOB.md and the ledger check**
+- [x] **Step 5: SOB.md and the ledger check**
 
 Hooks row: `` | `Sources/Fast/LookHarmony.swift` | 1 | Glass look: the Glass presets first in the Look card (SOBGlass) | ``. Features line: `- **Glass look** (SOBGlass, SOBPill): Glass's backgrounds in the Look card; the pill over the page. Spec: docs/superpowers/specs/2026-12-27-sob-glass-look-design.md`.
 Run: `scripts/sob/hooks.sh` — Expected: `hooks: 7 in 4 files, ledger agrees`. Run `./design-check --file` on both new files — Expected: no output.
 
-- [ ] **Step 6: Commit** — `feat(sob): Glass presets in the Look card` (SOBGlass.swift, SOBGlassTests.swift, LookHarmony.swift, SOB.md).
+- [x] **Step 6: Commit** — `feat(sob): Glass presets in the Look card` (SOBGlass.swift, SOBGlassTests.swift, LookHarmony.swift, SOB.md).
 
 ### Task 2: What the pill shows
 
