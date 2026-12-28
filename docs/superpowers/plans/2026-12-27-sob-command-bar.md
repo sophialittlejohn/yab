@@ -102,19 +102,19 @@
 
 `guess()` returns early for an empty field and for the field's places, so the hook only sees typed words.
 
-- [ ] **Step 1: Write the failing tests.** Helper `row(_ key: String, _ kind: Suggestion.Kind) -> Suggestion` (url `https://<key>.example`); compare `.map(\.key)`.
+- [x] **Step 1: Write the failing tests.** Helper `row(_ key: String, _ kind: Suggestion.Kind) -> Suggestion` (url `https://<key>.example`); compare `.map(\.key)`.
   - `tabRowsLeadInTheirOrder`: `[search s, ask a, open t1, visited v, open t2]` → `[t1, t2, s, a, v]`.
   - `moreTabsFoldUnderThree`: `[search s, open t1, visited v, open t2, open t3, open t4]`, open false → `[t1, t2, t3, "1 More Tabs", s, v]`; open true → `[t1, t2, t3, "1 More Tabs", t4, s, v]`.
   - `aSumStaysFirst`: `[sum 4, search s, open t1]` → `[4, t1, s]`.
   - `returnsRowIsTheSameRow`: `[search s, ask a, open t1]`, lead 0 → `lead` indexes `s`; lead 2 → `t1`; nil → nil.
   - `returnsTabIsNeverFolded`: `[search s, open t1, open t2, open t3, open t4]`, lead 4 (t4), open false → `[t1, t2, t4, "1 More Tabs", s]`, lead indexes `t4`.
   - `noTabsNoChange`: `[search s, visited v]`, lead 0 → same, lead 0.
-- [ ] **Step 2: Run to verify they fail** — `swift test --filter SOBCommandBarTests`; Expected: "has no member 'tabsFirst'".
-- [ ] **Step 3: Implement `tabsFirst`**: leading tabs (the first three `.open` rows, Return's tab swapped in for the third if it is past it); after a leading `.sum` if any, else at 0; then the folder row when tabs are left, and those tabs if open; the rest in order; `lead` found again by id.
-- [ ] **Step 4: Run to verify they pass** — Expected: all pass.
-- [ ] **Step 5: The hook** in `guess()`: `(list, lead) = SOBCommandBar.tabsFirst(list, lead: lead, open: SOBCommandBar.isOpen(ObjectIdentifier(self))) // SOB hook`; SOB.md row `Sources/Fast/Browser.swift` | 1. Run `scripts/sob/hooks.sh && swift test --filter SOB`; Expected: ledger agrees, all pass.
-- [ ] **Step 6: Live check:** type a word your tabs match: they lead, then the search, Ask Claude, Task for Claude; "settings" puts Settings on top.
-- [ ] **Step 7: Commit** — `feat(sob): matching tabs lead the command bar`
+- [x] **Step 2: Run to verify they fail** — `swift test --filter SOBCommandBarTests`; Expected: "has no member 'tabsFirst'".
+- [x] **Step 3: Implement `tabsFirst`**: leading tabs (the first three `.open` rows, Return's tab swapped in for the third if it is past it); after a leading `.sum` if any, else at 0; then the folder row when tabs are left, and those tabs if open; the rest in order; `lead` found again by id.
+- [x] **Step 4: Run to verify they pass** — Expected: all pass.
+- [x] **Step 5: The hook** in `guess()`: `(list, lead) = SOBCommandBar.tabsFirst(list, lead: lead, open: SOBCommandBar.isOpen(ObjectIdentifier(self))) // SOB hook`; SOB.md row `Sources/Fast/Browser.swift` | 1. Run `scripts/sob/hooks.sh && swift test --filter SOB`; Expected: ledger agrees, all pass.
+- [x] **Step 6: Live check:** type a word your tabs match: they lead, then the search, Ask Claude, Task for Claude; "settings" puts Settings on top.
+- [x] **Step 7: Commit** — `feat(sob): matching tabs lead the command bar`
 
 ### Task 4: → and ← unfold and fold
 

@@ -52,4 +52,58 @@ struct SOBCommandBarTests {
         #expect(SOBCommandBar.folder == "sob:tabs")
         #expect(SOBCommandBar.folderRow(key: "All Tabs", count: 2, open: false).kind == .page("sob:tabs"))
     }
+
+    // MARK: Typing
+
+    private func keys(_ result: (list: [Suggestion], lead: Int?)) -> [String] { result.list.map(\.key) }
+
+    @Test func tabRowsLeadInTheirOrder() {
+        let list = [row("s", .search), row("a", .ask), row("t1", .open), row("v", .visited), row("t2", .open)]
+        #expect(keys(SOBCommandBar.tabsFirst(list, lead: 0, open: false)) == ["t1", "t2", "s", "a", "v"])
+    }
+
+    @Test func moreTabsFoldUnderThree() {
+        let list = [row("s", .search), row("t1", .open), row("v", .visited), row("t2", .open), row("t3", .open), row("t4", .open)]
+        #expect(keys(SOBCommandBar.tabsFirst(list, lead: 0, open: false)) == ["t1", "t2", "t3", "1 More Tabs", "s", "v"])
+        #expect(keys(SOBCommandBar.tabsFirst(list, lead: 0, open: true)) == ["t1", "t2", "t3", "1 More Tabs", "t4", "s", "v"])
+    }
+
+    @Test func aSumStaysFirst() {
+        let list = [row("4", .sum), row("s", .search), row("t1", .open)]
+        #expect(keys(SOBCommandBar.tabsFirst(list, lead: 0, open: false)) == ["4", "t1", "s"])
+    }
+
+    @Test func returnsRowIsTheSameRow() {
+        let list = [row("s", .search), row("a", .ask), row("t1", .open)]
+        let fromSearch = SOBCommandBar.tabsFirst(list, lead: 0, open: false)
+        #expect(fromSearch.lead.map { fromSearch.list[$0].key } == "s")
+        let fromTab = SOBCommandBar.tabsFirst(list, lead: 2, open: false)
+        #expect(fromTab.lead.map { fromTab.list[$0].key } == "t1")
+        #expect(SOBCommandBar.tabsFirst(list, lead: nil, open: false).lead == nil)
+    }
+
+    @Test func returnsTabIsNeverFolded() {
+        let list = [row("s", .search), row("t1", .open), row("t2", .open), row("t3", .open), row("t4", .open)]
+        let result = SOBCommandBar.tabsFirst(list, lead: 4, open: false)
+        #expect(keys(result) == ["t1", "t2", "t4", "1 More Tabs", "s"])
+        #expect(result.lead.map { result.list[$0].key } == "t4")
+    }
+
+    @Test func noTabsNoChange() {
+        let list = [row("s", .search), row("v", .visited)]
+        let result = SOBCommandBar.tabsFirst(list, lead: 0, open: false)
+        #expect(keys(result) == ["s", "v"])
+        #expect(result.lead == 0)
+    }
+
+    /// Yab offers three of this space's tabs for what you type; the others
+    /// that match, which SOB finds, go in the folder after Yab's own.
+    @Test func moreFoundTabsGoInTheFolder() {
+        let list = [row("s", .search), row("t1", .open)]
+        let result = SOBCommandBar.tabsFirst(list, lead: 0, open: true, more: tabs("t1", "t2"))
+        #expect(keys(result) == ["t1", "t2", "s"])
+        let many = SOBCommandBar.tabsFirst([row("s", .search), row("t1", .open), row("t2", .open), row("t3", .open)],
+                                           lead: 0, open: false, more: tabs("t4", "t5"))
+        #expect(keys(many) == ["t1", "t2", "t3", "2 More Tabs", "s"])
+    }
 }

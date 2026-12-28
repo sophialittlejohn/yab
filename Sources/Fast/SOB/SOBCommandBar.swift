@@ -14,8 +14,10 @@ enum SOBCommandBar {
     /// Whether it is open is in the row itself, so the list draws it again
     /// when it flips: Yab redraws only rows whose data changed. It rides in
     /// `settingAnchor`, which Yab reads only for a `.setting` row.
-    static func folderRow(key: String, count: Int, open: Bool) -> Suggestion {
-        var row = Suggestion(key: key, title: "\(count)", url: nil, kind: .page(folder))
+    /// `counted`: the count beside the name; typing's "2 More Tabs" says it
+    /// already.
+    static func folderRow(key: String, count: Int, open: Bool, counted: Bool = true) -> Suggestion {
+        var row = Suggestion(key: key, title: counted ? "\(count)" : "", url: nil, kind: .page(folder))
         row.pageHeading = "Recent Tabs"
         row.settingAnchor = open ? openMark : nil
         return row
@@ -30,6 +32,59 @@ enum SOBCommandBar {
         let rest = all.filter { row in row.tab.map { !seen.contains($0) } ?? true }
         guard !rest.isEmpty else { return shown }
         return shown + [folderRow(key: "All Tabs", count: all.count, open: open)] + (open ? rest : [])
+    }
+
+    // MARK: Typing
+
+    /// How many open tabs lead what you type.
+    static let leading = 3
+
+    /// The hook in `guess()`: the open tabs the words name lead the list,
+    /// three at most, after a sum's answer if there is one; the rest go in a
+    /// folder under them, shown if it is open. Return's row is never folded
+    /// away: a tab past the third that is Return's takes the third place.
+    /// `lead` follows its row. `more`: open tabs the words also name that
+    /// Yab left out (it offers three of this space's), after Yab's own.
+    static func tabsFirst(_ list: [Suggestion], lead: Int?, open: Bool, more: [Suggestion] = []) -> (list: [Suggestion], lead: Int?) {
+        let listed = Set(list.compactMap(\.tab))
+        let list = list + more.filter { row in row.tab.map { !listed.contains($0) } ?? false }
+        let tabs = list.indices.filter { list[$0].kind == .open }
+        guard !tabs.isEmpty else { return (list, lead) }
+        let leadID = lead.flatMap { list.indices.contains($0) ? list[$0].id : nil }
+        var first = Array(tabs.prefix(leading))
+        if let lead, tabs.contains(lead), !first.contains(lead), first.count == leading {
+            first[leading - 1] = lead
+            first.sort()
+        }
+        let rest = tabs.filter { !first.contains($0) }
+        var others = list.indices.filter { list[$0].kind != .open }.map { list[$0] }
+        var built: [Suggestion] = []
+        if others.first?.kind == .sum { built.append(others.removeFirst()) }
+        built += first.map { list[$0] }
+        if !rest.isEmpty {
+            built.append(folderRow(key: "\(rest.count) More Tabs", count: rest.count, open: open, counted: false))
+            if open { built += rest.map { list[$0] } }
+        }
+        built += others
+        return (built, leadID.flatMap { id in built.firstIndex { $0.id == id } })
+    }
+
+    /// The hook in `guess()`: the window's fold, and the open tabs the
+    /// words name past Yab's three, matched as Yab matches them
+    /// (Browser.openPageMatches: the page's name or its address).
+    @MainActor static func typed(_ list: [Suggestion], lead: Int?, in browser: Browser) -> (list: [Suggestion], lead: Int?) {
+        let needle = browser.typed.trimmingCharacters(in: .whitespaces).lowercased()
+        let more = needle.isEmpty ? [] : browser.tabs
+            .filter { $0.id != browser.activeID && !$0.isBlank && !$0.bench && $0.shy == browser.privateBrowsing
+                && !Agents.shared.sealed($0) }
+            .sorted { $0.touched > $1.touched }
+            .compactMap { tab -> Suggestion? in
+                guard let url = tab.address,
+                      SavedPageMatch.matches(needle, title: tab.label + " " + tab.title, url: url)
+                        || Address.pretty(url).contains(needle) else { return nil }
+                return Suggestion(key: tab.label, title: Tab.place(url), url: url, kind: .open, tab: tab.id)
+            }
+        return tabsFirst(list, lead: lead, open: isOpen(ObjectIdentifier(browser)), more: more)
     }
 
     // MARK: The fold, per window

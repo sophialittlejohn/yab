@@ -43,6 +43,7 @@ only when a feature needs one, and add its row here in the same commit.
 | `Sources/Fast/Prefs.swift` | 1 | Tabless window: SOB's defaults and the column put away at launch (SOBTabless) |
 | `Sources/Fast/SpaceLook.swift` | 1 | Glass look: the Glass backgrounds as a row under Yab's presets in the Look card (SOBGlassRow) |
 | `Sources/Fast/App.swift` | 1 | Glass look: the pill over each page (SOBPill) |
+| `Sources/Fast/Browser.swift` | 1 | Command bar: matching open tabs lead what you type (SOBCommandBar.tabsFirst) |
 | `Sources/Fast/FieldPlaces.swift` | 2 | Command bar: the All Tabs folder under Recent Tabs, and taking its row (SOBCommandBar) |
 | `Sources/Fast/Omnibox.swift` | 2 | Command bar: the All Tabs folder's mark and its Show/Hide (SOBCommandBar) |
 

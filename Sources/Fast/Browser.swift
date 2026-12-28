@@ -7879,6 +7879,7 @@ final class Browser: NSObject, ObservableObject, Relaying {
             list.insert(list.remove(at: row), at: block + 1)
             lead = leading.flatMap { id in list.firstIndex { $0.id == id } }
         }
+        (list, lead) = SOBCommandBar.typed(list, lead: lead, in: self) // SOB hook
         // Exact feature names stay above history and web completions.
         // Ranking a destructive action is separate from choosing Return's row.
         let exactRow = exactCommand.flatMap { command in list.firstIndex { $0.kind == .command(command) } }
