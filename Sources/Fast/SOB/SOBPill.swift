@@ -22,7 +22,46 @@ struct SOBPill: View {
         return Content(secure: scheme == "https", host: shown)
     }
 
+    /// From the page's left edge, past where the window's buttons stand over
+    /// it with the column put away (Glass: 82 from the window's edge, the
+    /// page laid 8 in).
+    static let leading: CGFloat = 74 // design: clears the window's buttons over the page
+    /// The widest the site's name goes before it shortens in the middle.
+    static let widest: CGFloat = 240 // design: the pill never spans the page
+
     var body: some View {
-        EmptyView()
+        if !browser.barShown, let content = Self.content(address: tab.address, blank: tab.isBlank) {
+            let surface = HUD.surface(over: tab.under)
+            let ink = HUD.ink(on: surface)
+            HStack(spacing: 8) {
+                Button { browser.pressOpenAddress() } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: content.secure ? "lock.fill" : "lock.open")
+                            .font(.system(size: 10, weight: .semibold))
+                        Text(content.host)
+                            .font(.system(size: 12, weight: .medium))
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                            .frame(maxWidth: Self.widest, alignment: .leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(content.secure ? "\(content.host), secure. Edit address" : "\(content.host), not secure. Edit address")
+                Rectangle().fill(HUD.rule).frame(width: 1, height: 12)
+                Button("Ask") { browser.toggleChat() }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 12, weight: .semibold))
+            }
+            .foregroundStyle(ink)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background { HUD.plate(in: Capsule(), surface: surface) }
+            .contentShape(Capsule())
+            .fixedSize()
+            .padding(.top, 8)
+            .padding(.leading, Self.leading)
+        }
     }
 }

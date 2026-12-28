@@ -134,25 +134,25 @@ Run: `scripts/sob/hooks.sh` — Expected: `hooks: 7 in 4 files, ledger agrees`. 
 **Interfaces:**
 - Consumes: `SOBPill.content(address:blank:)` (Task 2); Yab's `tab.address`, `tab.isBlank`, `browser.barShown`, `browser.pressOpenAddress()` (Browser.swift:3952), `browser.toggleChat()` (ChatColumn.swift:315).
 
-- [ ] **Step 1: Write the body**
+- [x] **Step 1: Write the body**
 
 Nothing when `browser.barShown` or `content` is nil. Otherwise a capsule: lock symbol (`lock.fill` / `lock.open`), the host (one line, middle truncation, at most 240 pt wide), a hairline divider, an "Ask" button. Tapping the lock or host calls `browser.pressOpenAddress()`; Ask calls `browser.toggleChat()`. Glass from Yab's own plate/material helper as `design-check` accepts it (run it and follow its message); Yab's type sizes and spacing tokens. The overlay outside the capsule takes no hits (`.contentShape` on the capsule only).
 
-- [ ] **Step 2: Add the hook**
+- [x] **Step 2: Add the hook**
 
 On the `VStack(spacing: 0)` in `half(_:)` that holds the bar and the page:
 `.overlay(alignment: .topLeading) { SOBPill(browser: browser, tab: tab).padding(.top, 9).padding(.leading, SOBPill.leading) } // SOB hook`
 (one line; `static let leading: CGFloat` on SOBPill, measured in Step 5). SOB.md Hooks row: `` | `Sources/Fast/App.swift` | 1 | Glass look: the pill over each page (SOBPill) | ``.
 
-- [ ] **Step 3: Checks** — `scripts/sob/hooks.sh` (Expected: `hooks: 8 in 5 files, ledger agrees`), `./design-check --file Sources/Fast/SOB/SOBPill.swift` (no output), `swift test --filter SOB` (all pass).
+- [x] **Step 3: Checks** — `scripts/sob/hooks.sh` (Expected: `hooks: 8 in 5 files, ledger agrees`), `./design-check --file Sources/Fast/SOB/SOBPill.swift` (no output), `swift test --filter SOB` (all pass).
 
-- [ ] **Step 4: Build** — `./build.sh`; Expected: `built: build/SOB.app`.
+- [x] **Step 4: Build** — `./build.sh`; Expected: `built: build/SOB.app`.
 
-- [ ] **Step 5: Live check** (quit SOB, launch `build/SOB.app`, screenshots)
+- [x] **Step 5: Live check** (quit SOB, launch `build/SOB.app`, screenshots)
   - The pill sits at the page's top left, clear of the window's buttons when they show (hover the top-left corner); set `SOBPill.leading` from what you see, rebuild if it changed.
   - The pill names the site with a lock; clicking the host opens the field on the address; Ask opens the chat column.
   - A click on the page just right of the pill reaches the page.
   - In the Look card (Settings › Look, or the space's look), the first row is the five Glass dots; picking Fog paints the window Fog. Put Sophia's look back afterwards (`CBD5FF`, no links) unless she asks to keep Fog.
   - ⇧⌘D (address bar on): the pill goes; off again: it's back.
 
-- [ ] **Step 6: Commit** — `feat(sob): the pill over the page` (SOBPill.swift, App.swift, SOB.md, this plan's ticks).
+- [x] **Step 6: Commit** — `feat(sob): the pill over the page` (SOBPill.swift, App.swift, SOB.md, this plan's ticks).

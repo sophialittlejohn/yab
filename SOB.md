@@ -42,6 +42,7 @@ only when a feature needs one, and add its row here in the same commit.
 | `CLAUDE.md` | 1 | Points agents at SOB.md |
 | `Sources/Fast/Prefs.swift` | 1 | Tabless window: SOB's defaults and the column put away at launch (SOBTabless) |
 | `Sources/Fast/SpaceLook.swift` | 1 | Glass look: the Glass backgrounds as a row under Yab's presets in the Look card (SOBGlassRow) |
+| `Sources/Fast/App.swift` | 1 | Glass look: the pill over each page (SOBPill) |
 
 ## Features
 

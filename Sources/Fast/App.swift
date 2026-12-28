@@ -1377,6 +1377,7 @@ struct ContentView: View {
         // The link under the pointer, and what a click with the keys held
         // would do with it, at the page's bottom left (LinkStatus).
         .overlay(alignment: .bottomLeading) { LinkStatusPill(tab: tab.id) }
+        .overlay(alignment: .topLeading) { SOBPill(browser: browser, tab: tab) } // SOB hook
         // Which half is in front, with two on screen: a faint line in the
         // ink round the whole card, band and page, as in Arc. Only once
         // the pair has come together, never over a page still being drawn
