@@ -145,9 +145,9 @@
 
 How ⌘K reaches it (App.swift key monitor, 2026-12-27): with the field up, the field answers ⌘K first (`fieldKey`, actions). Elsewhere Yab's keymap reads ⌘K as the field-only `.fieldActions`, calls `pageFirst` (the page keeps ⌘K if it uses it), and `perform` returns false for field-only actions, so the key goes on to the menu.
 
-- [ ] **Step 1: Implement `menuItem`** (checked live).
-- [ ] **Step 2: The hook**: `SOBCommandBar.menuItem(selected) // SOB hook`.
-- [ ] **Step 3: SOB.md** App.swift row → 2 hooks; Features line.
-- [ ] **Step 4: Run** — `scripts/sob/hooks.sh && swift test --filter SOB && ./design-check --file Sources/Fast/SOB/SOBCommandBar.swift`; Expected: ledger agrees, all pass, clean.
-- [ ] **Step 5: Live check:** example.com: ⌘K opens the bar; github.com: ⌘K opens GitHub's palette; bar open on a row: ⌘K shows actions; ⌘T still opens it; File shows "Command Bar ⌘K". If ⌘K never reaches the menu on a plain page, rule and move the hook into `commands(_:key:shifted:)`'s `switch key`, still one line.
-- [ ] **Step 6: Commit** — `feat(sob): ⌘K opens the command bar`
+- [x] **Step 1: Implement `menuItem`** (checked live).
+- [x] **Step 2: The hook**: `SOBCommandBar.menuItem(selected) // SOB hook`.
+- [x] **Step 3: SOB.md** App.swift row → 2 hooks; Features line.
+- [x] **Step 4: Run** — `scripts/sob/hooks.sh && swift test --filter SOB && ./design-check --file Sources/Fast/SOB/SOBCommandBar.swift`; Expected: ledger agrees, all pass, clean.
+- [x] **Step 5: Live check:** example.com: ⌘K opens the bar; github.com: ⌘K opens GitHub's palette; bar open on a row: ⌘K shows actions; ⌘T still opens it; File shows "Command Bar ⌘K". If ⌘K never reaches the menu on a plain page, rule and move the hook into `commands(_:key:shifted:)`'s `switch key`, still one line.
+- [x] **Step 6: Commit** — `feat(sob): ⌘K opens the command bar`

@@ -42,7 +42,7 @@ only when a feature needs one, and add its row here in the same commit.
 | `CLAUDE.md` | 1 | Points agents at SOB.md |
 | `Sources/Fast/Prefs.swift` | 1 | Tabless window: SOB's defaults and the column put away at launch (SOBTabless) |
 | `Sources/Fast/SpaceLook.swift` | 1 | Glass look: the Glass backgrounds as a row under Yab's presets in the Look card (SOBGlassRow) |
-| `Sources/Fast/App.swift` | 1 | Glass look: the pill over each page (SOBPill) |
+| `Sources/Fast/App.swift` | 2 | Glass look: the pill over each page (SOBPill); ⌘K's Command Bar menu item (SOBCommandBar) |
 | `Sources/Fast/Browser.swift` | 1 | Command bar: matching open tabs lead what you type (SOBCommandBar.tabsFirst) |
 | `Sources/Fast/FieldPlaces.swift` | 2 | Command bar: the All Tabs folder under Recent Tabs, and taking its row (SOBCommandBar) |
 | `Sources/Fast/Omnibox.swift` | 3 | Command bar: the All Tabs folder's mark, its Show/Hide, and → ← to unfold and fold it (SOBCommandBar) |
@@ -53,6 +53,7 @@ Every SOB feature ships with tests in `Tests/FastTests/SOB/` and a line here.
 The tests are what let a sync catch an upstream change that still compiles
 but breaks SOB.
 
+- **Command bar** (SOBCommandBar): ⌘K and ⌘T open Yab's Full field on Recent Tabs, with an All Tabs folder (Return or → unfolds, ← folds); typing, matching tabs lead, with a folder for more. Spec: docs/superpowers/specs/2026-12-27-sob-command-bar-design.md
 - **Tabless window** (SOBTabless): tabs in a column by default, Yab's Full field; the column put away at each launch, ⌘S brings it back. Spec: docs/superpowers/specs/2026-12-26-sob-tabless-window-design.md
 - **Glass look** (SOBGlass, SOBPill): Glass's backgrounds as a row in the Look card; the pill over the page. Spec: docs/superpowers/specs/2026-12-27-sob-glass-look-design.md
 

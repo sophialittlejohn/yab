@@ -96,6 +96,7 @@ private struct FileItems: View {
         Divider()
         Button("New Tab") { selected.pressNewTab() }
             .shortcut(.newTab)
+        SOBCommandBar.menuItem(selected) // SOB hook
         Button("New Tab in Folder") { selected.newTab(in: selected.folderHere) }
             .shortcut(.newTabInFolder)
             .disabled(selected.folderHere == nil)

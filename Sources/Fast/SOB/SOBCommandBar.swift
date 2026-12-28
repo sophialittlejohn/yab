@@ -112,6 +112,16 @@ enum SOBCommandBar {
         return true
     }
 
+    // MARK: ⌘K
+
+    /// File › Command Bar, ⌘K, under New Tab: the same press as ⌘T. A page
+    /// that uses ⌘K has it first (Yab's pageFirst), and the open field's
+    /// own ⌘K, its actions, answers before the menus.
+    @MainActor static func menuItem(_ browser: Browser) -> some View {
+        Button("Command Bar") { browser.pressNewTab() }
+            .keyboardShortcut("k", modifiers: .command)
+    }
+
     // MARK: The fold, per window
 
     /// Windows whose folder is open; folded again when their field goes.
