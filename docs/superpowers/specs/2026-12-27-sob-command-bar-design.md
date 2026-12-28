@@ -103,6 +103,30 @@ One file, `Sources/Fast/SOB/SOBCommandBar.swift`, two hooks.
   - Return's row is the same row after the move
   - no tab rows: the list unchanged
 
+### The Tabs folder (Sophia, 2026-12-27, approved)
+
+- **Empty bar:** under Recent Tabs' rows, a row **"All Tabs"** with the count
+  of open tabs as its detail, in the Recent Tabs section. Return or → on it
+  lists every open tab under it, newest first; Return or ← on it (or ← on a
+  tab under it, nothing typed) folds them away again. ↑↓ walk them and Return
+  switches, as with any "Switch to Tab" row; ⌘K on one shows its actions.
+  Folded again each time the field goes.
+- **Which tabs:** the ones Yab's Recent Tabs draws from (this window's tabs,
+  the front one, benched ones and favorites' pages left out). Tabs Yab closes
+  ("Close tabs you haven't opened in", Settings › Tabs) are simply gone from
+  it: SOB keeps no tab list and closes nothing. *Builder's call:* not other
+  spaces' or windows' tabs, which Yab's empty list doesn't gather; typing
+  finds those, as now.
+- **Typing:** after the three leading tabs, a folder row **"N More Tabs"**
+  when more open tabs match; it unfolds the same way. Return's row is never
+  folded away: if it is a tab past the third, it takes the third place.
+- **Full only** (Arc's and Compact's card keep Yab's short list).
+- **How:** rows of Yab's own kinds (`.open`, and `.page("sob:tabs")` for the
+  folder, like Yab's "Set up Yab" row that unfolds in place). Three more
+  one-line hooks: the empty list's Recent Tabs (FieldPlaces.swift
+  `quietRows`), taking the folder row (FieldPlaces.swift `takeOwn`), and →/←
+  in the field (Omnibox.swift, beside Yab's own arrow cases).
+
 ### SOB's default field becomes Full
 
 The tabless window (SOBTabless) writes `field.compact` and `field.arc` = true
