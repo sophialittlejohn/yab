@@ -40,15 +40,19 @@ enum SOBCommandBar {
     static let leading = 3
 
     /// The hook in `guess()`: the open tabs the words name lead the list,
-    /// three at most, after a sum's answer if there is one; the rest go in a
+    /// three at most, after a sum's answer or a page Yab lifted to the top
+    /// as Return's row, if there is one; the rest go in a
     /// folder under them, shown if it is open. Return's row is never folded
     /// away: a tab past the third that is Return's takes the third place.
     /// `lead` follows its row. `more`: open tabs the words also name that
     /// Yab left out (it offers three of this space's), after Yab's own.
-    static func tabsFirst(_ list: [Suggestion], lead: Int?, open: Bool, more: [Suggestion] = []) -> (list: [Suggestion], lead: Int?) {
+    /// `named`: the tab rows the words name, which lead; Return's tab
+    /// always does. Others stay where Yab put them.
+    static func tabsFirst(_ list: [Suggestion], lead: Int?, open: Bool, more: [Suggestion] = [],
+                          named: (Suggestion) -> Bool = { _ in true }) -> (list: [Suggestion], lead: Int?) {
         let listed = Set(list.compactMap(\.tab))
         let list = list + more.filter { row in row.tab.map { !listed.contains($0) } ?? false }
-        let tabs = list.indices.filter { list[$0].kind == .open }
+        let tabs = list.indices.filter { list[$0].kind == .open && ($0 == lead || named(list[$0])) }
         guard !tabs.isEmpty else { return (list, lead) }
         let leadID = lead.flatMap { list.indices.contains($0) ? list[$0].id : nil }
         var first = Array(tabs.prefix(leading))
@@ -57,9 +61,12 @@ enum SOBCommandBar {
             first.sort()
         }
         let rest = tabs.filter { !first.contains($0) }
-        var others = list.indices.filter { list[$0].kind != .open }.map { list[$0] }
+        var others = list.indices.filter { !tabs.contains($0) }.map { list[$0] }
         var built: [Suggestion] = []
-        if others.first?.kind == .sum { built.append(others.removeFirst()) }
+        // A sum's answer, or a page Yab lifted to the top as Return's row
+        // (x.com for "x"), keeps the top; the words' own rows don't.
+        let lifted = lead == 0 && !tabs.contains(0) && list.first.map { $0.kind != .open && !$0.isUnderWords } == true
+        if others.first?.kind == .sum || lifted { built.append(others.removeFirst()) }
         built += first.map { list[$0] }
         if !rest.isEmpty {
             built.append(folderRow(key: "\(rest.count) More Tabs", count: rest.count, open: open, counted: false))
@@ -70,21 +77,27 @@ enum SOBCommandBar {
     }
 
     /// The hook in `guess()`: the window's fold, and the open tabs the
-    /// words name past Yab's three, matched as Yab matches them
-    /// (Browser.openPageMatches: the page's name or its address).
+    /// words name past Yab's three. Named: the words begin words of the
+    /// tab's name or its site (SavedPageMatch), not letters anywhere in its
+    /// address, which Yab's own rows also take (Browser.openPageMatches).
     @MainActor static func typed(_ list: [Suggestion], lead: Int?, in browser: Browser) -> (list: [Suggestion], lead: Int?) {
         let needle = browser.typed.trimmingCharacters(in: .whitespaces).lowercased()
-        let more = needle.isEmpty ? [] : browser.tabs
+        guard !needle.isEmpty else { return (list, lead) }
+        let tabs = Dictionary(browser.tabs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        func names(_ tab: Tab, _ url: URL) -> Bool { SavedPageMatch.matches(needle, title: tab.label + " " + tab.title, url: url) }
+        let more = browser.tabs
             .filter { $0.id != browser.activeID && !$0.isBlank && !$0.bench && $0.shy == browser.privateBrowsing
                 && !Agents.shared.sealed($0) }
             .sorted { $0.touched > $1.touched }
             .compactMap { tab -> Suggestion? in
-                guard let url = tab.address,
-                      SavedPageMatch.matches(needle, title: tab.label + " " + tab.title, url: url)
-                        || Address.pretty(url).contains(needle) else { return nil }
+                guard let url = tab.address, names(tab, url) else { return nil }
                 return Suggestion(key: tab.label, title: Tab.place(url), url: url, kind: .open, tab: tab.id)
             }
-        return tabsFirst(list, lead: lead, open: isOpen(ObjectIdentifier(browser)), more: more)
+        return tabsFirst(list, lead: lead, open: isOpen(ObjectIdentifier(browser)), more: more) { row in
+            // Another window's or space's tab: its row's own name and address.
+            let tab = row.tab.flatMap { tabs[$0] }
+            return SavedPageMatch.matches(needle, title: tab.map { $0.label + " " + $0.title } ?? row.key, url: row.url)
+        }
     }
 
     // MARK: Arrows
@@ -137,11 +150,35 @@ enum SOBCommandBar {
 
     /// The hook in `quietRows`: Recent Tabs' rows as Yab chose them, and the
     /// folder over all the tabs Recent Tabs draws from.
-    @MainActor static func recentTabs(_ shown: [Suggestion], all: [Tab], in browser: Browser) -> [Suggestion] {
-        let rows = all.compactMap { tab in
-            tab.address.map { Suggestion(key: tab.label, title: Tab.place($0), url: $0, kind: .open, tab: tab.id) }
+    /// The hook in `quietRows()`, once Yab has shared out its eight rows:
+    /// the folder under Recent Tabs, from this window's tabs (Yab's
+    /// `recent`: not the front tab, benched ones or favorites' pages).
+    @MainActor static func recentTabs(_ parts: inout [FieldSection: [Suggestion]], all: [Tab], left: Int, in browser: Browser) {
+        let rows = all.compactMap { tab in tab.address.map { Suggestion(key: tab.label, title: Tab.place($0), url: $0, kind: .open, tab: tab.id) } }
+        makeRoom(&parts, all: rows, left: left, open: isOpen(ObjectIdentifier(browser)))
+    }
+
+    /// Yab's empty list keeps to eight rows, and `left` is what Yab gave
+    /// Recent Tabs, Quick Actions and Frequent. Folded, the folder takes one
+    /// of them, from Frequent's last row, else Quick Actions'; the recent
+    /// tabs Yab shows stay (FieldFavoritesTests), so with no row to give, no
+    /// folder. Open, the tabs go past the
+    /// eight, as an open favorites folder does. No recent tab shown (the
+    /// section is off, or has no room): no folder.
+    static func makeRoom(_ parts: inout [FieldSection: [Suggestion]], all: [Suggestion], left: Int, open: Bool) {
+        guard let shown = parts[.recent], !shown.isEmpty else { return }
+        let recent = shown
+        if !open {
+            let used = [FieldSection.recent, .actions, .frequent].reduce(0) { $0 + (parts[$1]?.count ?? 0) }
+            let rest = all.contains { row in !recent.contains { $0.tab == row.tab } }
+            guard rest else { return }
+            if used + 1 > left {
+                if let frequent = parts[.frequent], !frequent.isEmpty { parts[.frequent] = Array(frequent.dropLast()) }
+                else if let actions = parts[.actions], !actions.isEmpty { parts[.actions] = Array(actions.dropLast()) }
+                else { return }
+            }
         }
-        return folded(shown: shown, all: rows, open: isOpen(ObjectIdentifier(browser)))
+        parts[.recent] = folded(shown: recent, all: all, open: open)
     }
 
     /// The hook in `takeOwn`: the folder row taken, Return on it, folds or

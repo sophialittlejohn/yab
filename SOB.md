@@ -59,6 +59,16 @@ but breaks SOB.
 
 ## Building and design rules
 
+## Yab tests SOB changes on purpose
+
+A Yab test that fails because SOB means to behave otherwise is listed here,
+with the decision behind it. Any other failing Yab test is a bug.
+
+| Test | Why it fails | Decision |
+|---|---|---|
+| `FieldRankTests.titleMatchesStayBelowSearchDespiteFrecency` | The open tab the words name leads the typed list, above Search; Return stays on Search | Command bar: "Tabs section on top" (Sophia, 2026-12-27) |
+| `FieldRankTests.titleMatchesRespectTheConfiguredRowsUnderWords` | Same: the named tab sits above the rows under the words | Same |
+
 Yab's `AGENTS.md` holds the build, test and design rules; they apply to SOB.
 Skip what it says about the maintainers' own infrastructure (the build farm,
 `./farm`, release and stand scripts): SOB doesn't use it.

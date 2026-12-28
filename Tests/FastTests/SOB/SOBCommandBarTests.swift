@@ -129,4 +129,62 @@ struct SOBCommandBarTests {
         #expect(SOBCommandBar.arrowFold(right: false, rows: folderList(open: true), picked: 0, typed: "") == nil)
         #expect(SOBCommandBar.arrowFold(right: true, rows: folderList(open: false), picked: nil, typed: "") == nil)
     }
+
+    // MARK: Eight rows
+
+    /// Yab's empty list keeps to eight rows (FieldFavoritesTests): folded,
+    /// the folder takes one of them, from Frequent, then Quick Actions; only
+    /// when the eight are full. Yab's recent tabs are never given up: with
+    /// nothing else to give, no folder.
+    @Test func theFolderTakesOneOfTheEight() {
+        let all = tabs("t1", "t2", "t3", "t4", "t5")
+        var parts: [FieldSection: [Suggestion]] = [.recent: tabs("t1", "t2", "t3"),
+                                                   .actions: [row("a1", .quickAction("a1"))],
+                                                   .frequent: [row("v1", .visited), row("v2", .visited)]]
+        SOBCommandBar.makeRoom(&parts, all: all, left: 6, open: false)
+        #expect(parts[.recent]?.map(\.key) == ["t1", "t2", "t3", "All Tabs"])
+        #expect(parts[.frequent]?.map(\.key) == ["v1"])
+        #expect(parts[.actions]?.map(\.key) == ["a1"])
+
+        var roomy = parts
+        roomy[.recent] = tabs("t1", "t2", "t3"); roomy[.frequent] = [row("v1", .visited)]
+        SOBCommandBar.makeRoom(&roomy, all: all, left: 8, open: false)
+        #expect(roomy[.frequent]?.map(\.key) == ["v1"])
+
+        var tight: [FieldSection: [Suggestion]] = [.recent: tabs("t1", "t2", "t3"), .actions: [row("a1", .quickAction("a1"))]]
+        SOBCommandBar.makeRoom(&tight, all: all, left: 4, open: false)
+        #expect(tight[.actions]?.isEmpty == true)
+        var tightest: [FieldSection: [Suggestion]] = [.recent: tabs("t1", "t2", "t3")]
+        SOBCommandBar.makeRoom(&tightest, all: all, left: 3, open: false)
+        #expect(tightest[.recent]?.map(\.key) == ["t1", "t2", "t3"])
+    }
+
+    /// Open, the tabs go past the eight, as favorites do; nothing else shrinks.
+    @Test func openTheTabsGoPastTheEight() {
+        var parts: [FieldSection: [Suggestion]] = [.recent: tabs("t1", "t2", "t3"), .frequent: [row("v1", .visited)]]
+        SOBCommandBar.makeRoom(&parts, all: tabs("t1", "t2", "t3", "t4"), left: 4, open: true)
+        #expect(parts[.recent]?.map(\.key) == ["t1", "t2", "t3", "All Tabs", "t4"])
+        #expect(parts[.frequent]?.map(\.key) == ["v1"])
+    }
+
+    /// A page Yab lifts to the top as Return's row, as x.com for "x"
+    /// (FieldRankTests), stays first, as a sum does; the words' own rows
+    /// (search, Ask) go under the tabs.
+    @Test func aPageYabLiftsStaysFirst() {
+        let list = [row("x.com", .visited), row("s", .search), row("t1", .open)]
+        let result = SOBCommandBar.tabsFirst(list, lead: 0, open: false)
+        #expect(keys(result) == ["x.com", "t1", "s"])
+        #expect(result.lead == 0)
+        let notReturns = SOBCommandBar.tabsFirst(list, lead: 1, open: false)
+        #expect(keys(notReturns) == ["t1", "x.com", "s"])
+    }
+
+    /// Only the tabs the words name lead (FieldRankTests: "q" is no lead for
+    /// frequency.example); the others stay where Yab put them.
+    @Test func onlyNamedTabsLead() {
+        let list = [row("s", .search), row("t1", .open), row("t2", .open)]
+        let result = SOBCommandBar.tabsFirst(list, lead: 0, open: false, named: { $0.key == "t2" })
+        #expect(keys(result) == ["t2", "s", "t1"])
+        #expect(result.lead.map { result.list[$0].key } == "s")
+    }
 }

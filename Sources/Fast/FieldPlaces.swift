@@ -980,13 +980,13 @@ extension Browser {
         parts[.recent] = recent.prefix(shares[.recent] ?? 0).compactMap { tab in
             tab.address.map { Suggestion(key: tab.label, title: Tab.place($0), url: $0, kind: .open, tab: tab.id) }
         }
-        parts[.recent] = SOBCommandBar.recentTabs(parts[.recent] ?? [], all: Array(recent), in: self) // SOB hook
         let shownActions = Array(actions.prefix(shares[.actions] ?? 0))
         if let hinting, shownActions.contains(where: { $0.kind == .quickAction(hinting.id) }) {
             DispatchQueue.main.async { QuickActions.shared.showedHint(hinting.id) }
         }
         parts[.actions] = shownActions
         parts[.frequent] = Array(frequent.prefix(shares[.frequent] ?? 0))
+        SOBCommandBar.recentTabs(&parts, all: Array(recent), left: left, in: self) // SOB hook
         for section in order { rows += parts[section] ?? [] }
         if let phone {
             rows.append(Suggestion(key: phone.title, title: HintList.detail(phone, now: now), url: nil, kind: .hint(phone.id)))
