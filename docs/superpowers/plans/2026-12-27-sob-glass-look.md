@@ -94,7 +94,7 @@ Run: `scripts/sob/hooks.sh` — Expected: `hooks: 7 in 4 files, ledger agrees`. 
 **Interfaces:**
 - Produces: `struct SOBPill: View` (body in Task 3) with nested `struct Content: Equatable { let secure: Bool; let host: String }` and `static func content(address: URL?, blank: Bool) -> Content?`. Content exists only for http and https with a host; `www.` is dropped from the front of the host; the port is not shown.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```swift
 @Test func httpsShowsALockAndTheHost() {
@@ -116,13 +116,13 @@ Run: `scripts/sob/hooks.sh` — Expected: `hooks: 7 in 4 files, ledger agrees`. 
 }
 ```
 
-- [ ] **Step 2: Run to verify they fail** — `swift test --filter SOBPillTests`; Expected: "cannot find 'SOBPill' in scope".
+- [x] **Step 2: Run to verify they fail** — `swift test --filter SOBPillTests`; Expected: "cannot find 'SOBPill' in scope".
 
-- [ ] **Step 3: Implement** `SOBPill` with `Content` and `content(address:blank:)`; give it `let browser: Browser`, `let tab: Tab` and a placeholder `body` (`EmptyView()`), so Task 3 only writes the body.
+- [x] **Step 3: Implement** `SOBPill` with `Content` and `content(address:blank:)`; give it `let browser: Browser`, `let tab: Tab` and a placeholder `body` (`EmptyView()`), so Task 3 only writes the body.
 
-- [ ] **Step 4: Run to verify they pass** — `swift test --filter SOB`; Expected: all SOB tests pass.
+- [x] **Step 4: Run to verify they pass** — `swift test --filter SOB`; Expected: all SOB tests pass.
 
-- [ ] **Step 5: Commit** — `feat(sob): what the pill shows` (SOBPill.swift, SOBPillTests.swift).
+- [x] **Step 5: Commit** — `feat(sob): what the pill shows` (SOBPill.swift, SOBPillTests.swift).
 
 ### Task 3: The pill on the page
 
