@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - SOB rules (SOB.md): code in `Sources/Fast/SOB/`, tests in `Tests/FastTests/SOB/`, names prefixed `SOB`; each hook is one line marked `// SOB hook`, listed in SOB.md's Hooks table; `scripts/sob/hooks.sh` must agree.
-- Presets, main then links: Fog `CFD6E1` · `E7E9ED`, `E6DCCF`; Slate `64748B` · `94A3B8`, `CBD5E1`; Night `0F172A` · `1E293B`, `3B4256`; Sage `C7D6CC` · `E8EEE9`, `C9D8E4`; Sand `E9DCCB` · `F5EFE7`, `D9C7B3`. Page name "Glass".
+- Presets, main then links: Fog `CFD6E1` · `E7E9ED`, `E6DCCF`; Slate `64748B` · `94A3B8`, `CBD5E1`; Night `0F172A` · `1E293B`, `3B4256`; Sage `C7D6CC` · `E8EEE9`, `C9D8E4`; Sand `E9DCCB` · `F5EFE7`, `D9C7B3`. Names Fog, Slate, Night, Sage, Sand.
 - No default look is set; Sophia's own look is untouched.
 - The pill uses Yab's design tokens and passes `./design-check --file` on every SOB Swift file.
 - Work on `sob`; unsigned commits ending `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; no push without Sophia's okay. Don't edit `.claude/settings.json`.
@@ -24,66 +24,25 @@
 2. **Clicks on the page next to the pill.** Only the capsule takes clicks; the rest of the overlay passes them to the page. Checked live in Task 3, Step 5.
 3. **A long domain.** The domain truncates in the middle at 240 pt wide, so the pill never spans the page. Pinned by the frame in Task 3; checked live.
 4. **Two pages side by side.** Each half has Yab's address bar (`barShown` is true in split), so no pill. Checked live if a split is at hand; otherwise noted.
-5. **The Look row's opening dot.** A look matching no preset opened the row on Colors 1; with Glass first it opens on Fog. Acceptable; pinned by `unknownLookOpensOnGlass` (Task 1) so the change is deliberate.
+5. **Yab's preset pages.** Untouched (Glass is a row of its own; see the Task 1 ruling); pinned by `yabsPresetPagesAreUntouched`.
 
 ---
 
 ### Task 1: Glass presets in the Look card
 
+Executed as a row of its own, not the page first written here (ledger ruling, 2026-12-27: a page broke Yab's LookCardTests, which count five pages of nine, and Yab's row pages by nine).
+
 **Files:**
-- Create: `Sources/Fast/SOB/SOBGlass.swift`
-- Modify: `Sources/Fast/LookHarmony.swift` (the line that opens `static let pages: [Page] = [`)
-- Test: `Tests/FastTests/SOB/SOBGlassTests.swift`
+- Create: `Sources/Fast/SOB/SOBGlass.swift` (`SOBGlass.presets`, `SOBGlassRow`)
+- Modify: `Sources/Fast/SpaceLook.swift` (one line under `LookPresetRow`: `SOBGlassRow { pickPreset($0) } // SOB hook`)
+- Test: `Tests/FastTests/SOB/SOBGlassTests.swift` (`theFiveGlassBackgrounds`, `yabsPresetPagesAreUntouched`)
 
-**Interfaces:**
-- Produces: `enum SOBGlass { static let page: LookPresets.Page }`.
-
-- [x] **Step 1: Write the failing tests** (`@testable import Fast`, Swift Testing)
-
-```swift
-@Test func glassIsTheFirstPage() {
-    #expect(SOBGlass.page.name == "Glass")
-    #expect(LookPresets.pages.first?.name == "Glass")
-    #expect(LookPresets.pages.first?.presets == [
-        .init(main: "CFD6E1", links: ["E7E9ED", "E6DCCF"]),
-        .init(main: "64748B", links: ["94A3B8", "CBD5E1"]),
-        .init(main: "0F172A", links: ["1E293B", "3B4256"]),
-        .init(main: "C7D6CC", links: ["E8EEE9", "C9D8E4"]),
-        .init(main: "E9DCCB", links: ["F5EFE7", "D9C7B3"]),
-    ])
-}
-@Test func graysStayLastWithWhiteFirst() {
-    #expect(LookPresets.pages.last?.name == "Grays")
-    #expect(LookPresets.all[LookPresets.plainAt].preset.main == "FFFFFF")
-}
-@Test func fogIsFoundFromItsColors() {
-    #expect(LookPresets.index(of: NSColor(hex: "CFD6E1")!, colors: ["E7E9ED", "E6DCCF"]) == 0)
-}
-@Test func unknownLookOpensOnGlass() {
-    #expect(LookPresets.all[LookPresets.index(of: NSColor(hex: "CBD5FF")!, colors: [])].name == "Glass 1")
-}
-```
-
-- [x] **Step 2: Run to verify they fail**
-
-Run: `cd ~/Code/yab && swift test --filter SOBGlassTests 2>&1 | grep -E "error:|✘|✔ Test run" | head`
-Expected: build error "cannot find 'SOBGlass' in scope".
-
-- [x] **Step 3: Implement `SOBGlass.page`, then the hook**
-
-`SOBGlass.page = LookPresets.Page(name: "Glass", presets: [...])` with the Global Constraints values, a doc comment naming the source (sophia-browser `src/shared/background.ts`, Glass spec §5.1). Hook: change `static let pages: [Page] = [` to `static let pages: [Page] = [SOBGlass.page, // SOB hook`.
-
-- [x] **Step 4: Run to verify they pass, and Yab's look tests still do**
-
-Run: `cd ~/Code/yab && swift test --filter "SOB|Look" 2>&1 | grep -E "✘|Test run with"`
-Expected: `✔ Test run with N tests … passed`, no ✘.
-
-- [x] **Step 5: SOB.md and the ledger check**
-
-Hooks row: `` | `Sources/Fast/LookHarmony.swift` | 1 | Glass look: the Glass presets first in the Look card (SOBGlass) | ``. Features line: `- **Glass look** (SOBGlass, SOBPill): Glass's backgrounds in the Look card; the pill over the page. Spec: docs/superpowers/specs/2026-12-27-sob-glass-look-design.md`.
-Run: `scripts/sob/hooks.sh` — Expected: `hooks: 7 in 4 files, ledger agrees`. Run `./design-check --file` on both new files — Expected: no output.
-
-- [x] **Step 6: Commit** — `feat(sob): Glass presets in the Look card` (SOBGlass.swift, SOBGlassTests.swift, LookHarmony.swift, SOB.md).
+- [x] **Step 1: Write the failing tests** (the five named presets; Yab's five pages untouched)
+- [x] **Step 2: Run to verify they fail** — "cannot find 'SOBGlass' in scope"
+- [x] **Step 3: Implement `SOBGlass` and `SOBGlassRow`, then the hook**
+- [x] **Step 4: Run to verify they pass** — `swift test --filter "SOB|LookCard"`, all pass
+- [x] **Step 5: SOB.md and the ledger check** — `hooks: 7 in 4 files, ledger agrees`; design-check clean
+- [x] **Step 6: Commit** — `feat(sob): Glass backgrounds in the Look card`
 
 ### Task 2: What the pill shows
 

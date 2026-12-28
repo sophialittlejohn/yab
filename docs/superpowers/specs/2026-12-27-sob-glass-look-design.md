@@ -47,7 +47,7 @@ the pill is also what tells you where you are.
 ## Approaches
 
 1. **Yab's Look and a pill (chosen by Sophia).** The Glass backgrounds become
-   a page of presets in Yab's own Look card; the pill is a small SOB view
+   a row of presets in Yab's own Look card; the pill is a small SOB view
    over the page. Two hooks. Yab's panels keep Yab's type and colors.
 2. **Full Glass skin.** Also Inter and Glass's ink and accent on Yab's
    field, menus and panels. Matches the mockups, but needs hooks deep in
@@ -83,7 +83,10 @@ Two files in `Sources/Fast/SOB/`, two hooks.
     (`lock.fill` on https, `lock.open` on http), the domain (`www.` dropped),
     a hairline divider, and **Ask**.
   - The domain opens the field on the address, as ⌘L does. Ask calls
-    `browser.toggleChat()`.
+    `browser.toggleChat()`, and shows only where Yab's chat would open (AI on,
+    something to chat with).
+  - The lock is closed only on https the page could vouch for: an untrusted
+    certificate or a site flagged unsafe gets the open lock.
   - Shown only when the tab has an address, isn't blank, and Yab's address
     bar isn't up (`!browser.barShown`), so the two never stack.
   - Built from Yab's design tokens (Radius, Palette, its type sizes), so
@@ -91,7 +94,7 @@ Two files in `Sources/Fast/SOB/`, two hooks.
 - **Hook** in App.swift's `half(_:)` (around line 1303), an overlay at the
   page's top leading corner:
   `.overlay(alignment: .topLeading) { SOBPill(browser: browser, tab: tab) } // SOB hook`
-- **Placement:** 9 pt down from the page's top. Across from the left, far
+- **Placement:** 8 pt down from the page's top (design-check's scale has no 9). Across from the left, far
   enough to clear the window's buttons when they show over the page (Glass:
   82 pt from the window's left edge). The builder measures where Yab draws
   the buttons with the column put away.
@@ -102,7 +105,7 @@ Two files in `Sources/Fast/SOB/`, two hooks.
 
 ### SOB.md
 
-The two hook rows (LookHarmony.swift, App.swift) and "Glass look" in the
+The two hook rows (SpaceLook.swift, App.swift) and "Glass look" in the
 Features list.
 
 ## Calls I made (check these)

@@ -14,23 +14,33 @@ struct SOBPill: View {
         let host: String
     }
 
-    static func content(address: URL?, blank: Bool) -> Content? {
+    /// `untrusted`: the page's certificate wasn't vouched for, or the site is
+    /// flagged as unsafe; then the lock stays open, https or not.
+    static func content(address: URL?, blank: Bool, untrusted: Bool = false) -> Content? {
         guard !blank, let address, let scheme = address.scheme?.lowercased(),
               scheme == "https" || scheme == "http",
               let host = address.host(), !host.isEmpty else { return nil }
         let shown = host.lowercased().hasPrefix("www.") ? String(host.dropFirst(4)) : host
-        return Content(secure: scheme == "https", host: shown)
+        return Content(secure: scheme == "https" && !untrusted, host: shown)
     }
 
-    /// From the page's left edge, past where the window's buttons stand over
-    /// it with the column put away (Glass: 82 from the window's edge, the
-    /// page laid 8 in).
-    static let leading: CGFloat = 74 // design: clears the window's buttons over the page
+    /// Ask where Yab's own chat would open (Browser.toggleChat): with AI off,
+    /// or nothing to chat with yet, it would do nothing.
+    static func offersAsk(chats: Bool, panelExtension: String?) -> Bool {
+        chats || panelExtension != nil
+    }
+
+    /// From the page's left edge: Glass's 82 from the window's edge, the page
+    /// laid 8 in. Yab draws no window buttons over the page with the column
+    /// put away (they come back with the column), so this is the mockup's
+    /// place, not a clearance.
+    static let leading: CGFloat = 74 // design: Glass mockup, 82 from the window's edge
     /// The widest the site's name goes before it shortens in the middle.
     static let widest: CGFloat = 240 // design: the pill never spans the page
 
     var body: some View {
-        if !browser.barShown, let content = Self.content(address: tab.address, blank: tab.isBlank) {
+        if !browser.barShown, let content = Self.content(address: tab.address, blank: tab.isBlank,
+                                                                   untrusted: tab.untrusted != nil || tab.flagged != nil) {
             let surface = HUD.surface(over: tab.under)
             let ink = HUD.ink(on: surface)
             HStack(spacing: 8) {
@@ -49,10 +59,12 @@ struct SOBPill: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(content.secure ? "\(content.host), secure. Edit address" : "\(content.host), not secure. Edit address")
-                Rectangle().fill(HUD.rule).frame(width: 1, height: 12)
-                Button("Ask") { browser.toggleChat() }
-                    .buttonStyle(.plain)
-                    .font(.system(size: 12, weight: .semibold))
+                if Self.offersAsk(chats: AIUse.chats, panelExtension: browser.panelExtension) {
+                    Rectangle().fill(HUD.rule).frame(width: 1, height: 12)
+                    Button("Ask") { browser.toggleChat() }
+                        .buttonStyle(.plain)
+                        .font(.system(size: 12, weight: .semibold))
+                }
             }
             .foregroundStyle(ink)
             .padding(.horizontal, 12)

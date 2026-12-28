@@ -24,4 +24,19 @@ struct SOBPillTests {
         #expect(SOBPill.content(address: URL(string: "https://wwwx.dev"), blank: false)?.host == "wwwx.dev")
         #expect(SOBPill.content(address: URL(string: "https://docs.www.dev"), blank: false)?.host == "docs.www.dev")
     }
+
+    /// A certificate the page couldn't vouch for, or a site flagged as
+    /// unsafe: no closed lock, though the address is https.
+    @Test func anUntrustedSiteGetsNoClosedLock() {
+        #expect(SOBPill.content(address: URL(string: "https://self-signed.example"), blank: false, untrusted: true)?.secure == false)
+        #expect(SOBPill.content(address: URL(string: "https://self-signed.example"), blank: false, untrusted: false)?.secure == true)
+    }
+
+    /// Ask only where Yab's own chat would open: AI off, or nothing to chat
+    /// with yet, and it isn't offered.
+    @Test func askOnlyWhereTheChatOpens() {
+        #expect(SOBPill.offersAsk(chats: true, panelExtension: nil))
+        #expect(SOBPill.offersAsk(chats: false, panelExtension: "ext"))
+        #expect(!SOBPill.offersAsk(chats: false, panelExtension: nil))
+    }
 }
