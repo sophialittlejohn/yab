@@ -82,7 +82,7 @@ enum SOBCommandBar {
     /// address, which Yab's own rows also take (Browser.openPageMatches).
     @MainActor static func typed(_ list: [Suggestion], lead: Int?, in browser: Browser) -> (list: [Suggestion], lead: Int?) {
         let needle = browser.typed.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !needle.isEmpty else { return (list, lead) }
+        guard !needle.isEmpty, changes(browser.prefs.fieldStyle) else { return (list, lead) }
         let tabs = Dictionary(browser.tabs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         func names(_ tab: Tab, _ url: URL) -> Bool { SavedPageMatch.matches(needle, title: tab.label + " " + tab.title, url: url) }
         let more = browser.tabs
@@ -93,7 +93,7 @@ enum SOBCommandBar {
                 guard let url = tab.address, names(tab, url) else { return nil }
                 return Suggestion(key: tab.label, title: Tab.place(url), url: url, kind: .open, tab: tab.id)
             }
-        return tabsFirst(list, lead: lead, open: isOpen(ObjectIdentifier(browser)), more: more) { row in
+        return tabsFirst(list, lead: lead, open: isOpen(ObjectIdentifier(browser), typing: true), more: more) { row in
             // Another window's or space's tab: its row's own name and address.
             let tab = row.tab.flatMap { tabs[$0] }
             return SavedPageMatch.matches(needle, title: tab.map { $0.label + " " + $0.title } ?? row.key, url: row.url)
@@ -137,24 +137,34 @@ enum SOBCommandBar {
 
     // MARK: The fold, per window
 
-    /// Windows whose folder is open; folded again when their field goes.
-    @MainActor private static var open = Set<ObjectIdentifier>()
+    /// Windows whose folder is open, and whether it was opened over typed
+    /// words: the empty list's All Tabs and typing's More Tabs fold apart,
+    /// so one unfolded never opens the other over the search rows. Folded
+    /// again when their field goes.
+    @MainActor private static var open = [ObjectIdentifier: Bool]()
 
-    @MainActor static func isOpen(_ id: ObjectIdentifier) -> Bool { open.contains(id) }
+    @MainActor static func isOpen(_ id: ObjectIdentifier, typing: Bool = false) -> Bool { open[id] == typing }
 
-    @MainActor static func setOpen(_ isOpen: Bool, _ id: ObjectIdentifier) {
-        if isOpen { open.insert(id) } else { open.remove(id) }
+    @MainActor static func setOpen(_ isOpen: Bool, _ id: ObjectIdentifier, typing: Bool = false) {
+        open[id] = isOpen ? typing : nil
+    }
+
+    /// Arc's and Compact's five-row card keep Yab's own list: the spec's
+    /// "Full only".
+    static func changes(_ style: FieldStyle) -> Bool { style == .full }
+
+    @MainActor private static func typing(_ browser: Browser) -> Bool {
+        !browser.typed.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     // MARK: Yab's side
 
-    /// The hook in `quietRows`: Recent Tabs' rows as Yab chose them, and the
-    /// folder over all the tabs Recent Tabs draws from.
     /// The hook in `quietRows()`, once Yab has shared out its eight rows:
     /// the folder under Recent Tabs, from this window's tabs (Yab's
     /// `recent`: not the front tab, benched ones or favorites' pages).
     @MainActor static func recentTabs(_ parts: inout [FieldSection: [Suggestion]], all: [Tab], left: Int, in browser: Browser) {
         let rows = all.compactMap { tab in tab.address.map { Suggestion(key: tab.label, title: Tab.place($0), url: $0, kind: .open, tab: tab.id) } }
+        guard changes(browser.prefs.fieldStyle) else { return }
         makeRoom(&parts, all: rows, left: left, open: isOpen(ObjectIdentifier(browser)))
     }
 
@@ -191,8 +201,9 @@ enum SOBCommandBar {
 
     @MainActor static func toggle(in browser: Browser) {
         let id = ObjectIdentifier(browser)
-        let opening = !isOpen(id)
-        setOpen(opening, id)
+        let typed = typing(browser)
+        let opening = !isOpen(id, typing: typed)
+        setOpen(opening, id, typing: typed)
         if opening { foldWhenTheFieldGoes(browser) }
         browser.guessAgain()
     }

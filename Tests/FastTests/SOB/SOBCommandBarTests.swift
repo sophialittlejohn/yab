@@ -187,4 +187,26 @@ struct SOBCommandBarTests {
         #expect(keys(result) == ["t2", "s", "t1"])
         #expect(result.lead.map { result.list[$0].key } == "s")
     }
+
+    /// The empty list's fold and typing's are apart: All Tabs unfolded
+    /// doesn't open typing's More Tabs over the search rows, nor back.
+    @MainActor @Test func theEmptyListAndTypingFoldApart() {
+        let id = ObjectIdentifier(NSObject())
+        SOBCommandBar.setOpen(true, id, typing: false)
+        #expect(SOBCommandBar.isOpen(id, typing: false))
+        #expect(!SOBCommandBar.isOpen(id, typing: true))
+        SOBCommandBar.setOpen(true, id, typing: true)
+        #expect(SOBCommandBar.isOpen(id, typing: true))
+        #expect(!SOBCommandBar.isOpen(id, typing: false))
+        SOBCommandBar.setOpen(false, id)
+        #expect(!SOBCommandBar.isOpen(id, typing: true))
+    }
+
+    /// Arc's and Compact's five-row card keep Yab's own list (the spec's
+    /// "Full only"): no folder, no tabs over the search rows.
+    @Test func onlyTheFullFieldIsChanged() {
+        #expect(SOBCommandBar.changes(.full))
+        #expect(!SOBCommandBar.changes(.compact))
+        #expect(!SOBCommandBar.changes(.arc))
+    }
 }

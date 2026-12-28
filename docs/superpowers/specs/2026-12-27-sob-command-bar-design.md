@@ -11,7 +11,8 @@ made Yab's field the way in; this makes it the bar Sophia asked for.
 
 **Designed for Yab's Full field** (Sophia's choice, 2026-12-27: she switched
 Settings › Field style to Full and wants the bar built for it). The hooks sit
-in the list Yab builds for every style, so Arc and Compact get them too.
+in the list Yab builds for every style, and change it only for Full: Arc's
+and Compact's five-row card keep Yab's own list (see Full only below).
 
 ## Goals
 
