@@ -73,22 +73,22 @@
   - `@MainActor static func recentTabs(_ shown: [Suggestion], all: [Tab], in browser: Browser) -> [Suggestion]` (maps tabs to `.open` rows as quietRows does, calls `folded`).
   - `@MainActor static func takes(_ what: String, in browser: Browser) -> Bool`: false unless `what == folder`; flips the fold, `guessAgain()`, and on opening watches `browser.editing` once (`withObservationTracking`) to fold again when the field goes.
 
-- [ ] **Step 1: Write the failing tests** (helper `row(key, kind, tab:)` as Task 3's):
+- [x] **Step 1: Write the failing tests** (helper `row(key, kind, tab:)` as Task 3's):
   - `foldedShowsTheFolderUnderTheRecentThree`: shown `[t1,t2,t3]`, all `[t1…t5]`, open false → keys `[t1,t2,t3,"All Tabs"]`, folder title `"5"`, its `pageHeading == "Recent Tabs"`.
   - `unfoldedListsTheRestUnderTheFolder`: same, open true → `[t1,t2,t3,"All Tabs",t4,t5]`.
   - `noMoreTabsNoFolder`: shown `[t1,t2]`, all `[t1,t2]` → `[t1,t2]`.
   - `foldIsPerWindowAndGoesWithTheField`: `setOpen(true, a)`; `isOpen(a)` true, `isOpen(b)` false; `setOpen(false, a)` → false.
   - `onlyTheFolderRowIsTaken`: `SOBCommandBar.folder == "sob:tabs"`; `folderRow(key: "All Tabs", count: 2).kind == .page("sob:tabs")`. (The takes-false path for "setup" is checked live, Step 7: Set up Yab still unfolds.)
-- [ ] **Step 2: Run to verify they fail** — `swift test --filter SOBCommandBarTests`; Expected: "cannot find 'SOBCommandBar' in scope".
-- [ ] **Step 3: Implement** the Produces list. Rows from tabs keyed by `tab.id` so a tab is "in shown" by `row.tab`.
-- [ ] **Step 4: Run to verify they pass** — Expected: 5 pass.
-- [ ] **Step 5: The hooks** in FieldPlaces.swift:
+- [x] **Step 2: Run to verify they fail** — `swift test --filter SOBCommandBarTests`; Expected: "cannot find 'SOBCommandBar' in scope".
+- [x] **Step 3: Implement** the Produces list. Rows from tabs keyed by `tab.id` so a tab is "in shown" by `row.tab`.
+- [x] **Step 4: Run to verify they pass** — Expected: 5 pass.
+- [x] **Step 5: The hooks** in FieldPlaces.swift:
   - quietRows: `parts[.recent] = SOBCommandBar.recentTabs(parts[.recent] ?? [], all: recent, in: self) // SOB hook`
   - takeOwn: `case .page(let what) where SOBCommandBar.takes(what, in: self): return true // SOB hook`
   SOB.md Hooks row: `Sources/Fast/FieldPlaces.swift` | 2 | Command bar: the All Tabs folder, and taking its row.
-- [ ] **Step 6: Run** — `scripts/sob/hooks.sh && swift test --filter SOB && ./design-check --file Sources/Fast/SOB/SOBCommandBar.swift`; Expected: ledger agrees, all pass, clean.
-- [ ] **Step 7: Live check** (`./build.sh`, relaunch): ⌘T shows "All Tabs" under Recent Tabs with the count; Return on it lists the rest; ↓ to one, Return switches to it. ⌘T again: folded. "Set up Yab" still unfolds.
-- [ ] **Step 8: Commit** — `feat(sob): the All Tabs folder in the command bar`
+- [x] **Step 6: Run** — `scripts/sob/hooks.sh && swift test --filter SOB && ./design-check --file Sources/Fast/SOB/SOBCommandBar.swift`; Expected: ledger agrees, all pass, clean.
+- [x] **Step 7: Live check** (`./build.sh`, relaunch): ⌘T shows "All Tabs" under Recent Tabs with the count; Return on it lists the rest; ↓ to one, Return switches to it. ⌘T again: folded. "Set up Yab" still unfolds.
+- [x] **Step 8: Commit** — `feat(sob): the All Tabs folder in the command bar`
 
 ### Task 3: Matching tabs lead the typed list
 

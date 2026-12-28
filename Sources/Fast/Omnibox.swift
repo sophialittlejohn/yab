@@ -1199,6 +1199,7 @@ struct Omnibox: View {
                             EmptyView()
                         case .page(let what) where FieldPageRows.command(what) != nil:
                             if let command = FieldPageRows.command(what), !command.keys.isEmpty { caps(command.keys) }
+                        case .page(SOBCommandBar.folder): kind(offer.isOpenFolder ? "Hide" : "Show") // SOB hook
                         case .page("tracking"):
                             EmptyView()
                         case .page(let what) where what.hasPrefix("menu:"):
@@ -1414,6 +1415,7 @@ struct Omnibox: View {
                 FieldMark(symbol: MenuCommands.symbol(forTargetID: String(what.dropFirst(5))))
             case .page(let what) where FieldPageRows.command(what) != nil:
                 if let command = FieldPageRows.command(what) { FieldMark(symbol: FieldPageRows.symbol(command)) }
+            case .page(SOBCommandBar.folder): FieldMark(symbol: FieldSection.recent.symbol) // SOB hook
             case .page("tracking"):
                 FieldMark(symbol: "link")
             case .page(let what):

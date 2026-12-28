@@ -980,6 +980,7 @@ extension Browser {
         parts[.recent] = recent.prefix(shares[.recent] ?? 0).compactMap { tab in
             tab.address.map { Suggestion(key: tab.label, title: Tab.place($0), url: $0, kind: .open, tab: tab.id) }
         }
+        parts[.recent] = SOBCommandBar.recentTabs(parts[.recent] ?? [], all: Array(recent), in: self) // SOB hook
         let shownActions = Array(actions.prefix(shares[.actions] ?? 0))
         if let hinting, shownActions.contains(where: { $0.kind == .quickAction(hinting.id) }) {
             DispatchQueue.main.async { QuickActions.shared.showedHint(hinting.id) }
@@ -1277,6 +1278,7 @@ extension Browser {
             query.settingUp = true
             typed = ""
             return true
+        case .page(let what) where SOBCommandBar.takes(what, in: self): return true // SOB hook
         case .page(let what) where FieldPageRows.command(what) != nil:
             let page = fieldPage
             close()
