@@ -39,4 +39,22 @@ struct SOBPillTests {
         #expect(SOBPill.offersAsk(chats: false, panelExtension: "ext"))
         #expect(!SOBPill.offersAsk(chats: false, panelExtension: nil))
     }
+
+    /// A page on this Mac's own server shows its whole address, port, path
+    /// and query, not just "localhost".
+    @Test func aDevAddressShowsWhole() {
+        #expect(SOBPill.content(address: URL(string: "http://localhost:3000/settings?tab=1"), blank: false)
+                == .init(secure: false, host: "localhost:3000/settings?tab=1", local: true))
+        #expect(SOBPill.content(address: URL(string: "http://127.0.0.1:8080"), blank: false)?.host == "127.0.0.1:8080")
+        #expect(SOBPill.content(address: URL(string: "https://app.test/"), blank: false)?.host == "app.test")
+        #expect(SOBPill.content(address: URL(string: "https://github.com/pricing"), blank: false)?.local == false)
+    }
+
+    /// The pill goes while the address is elsewhere: the bar over the page,
+    /// or the column out (in its place or peeking over the page).
+    @Test func noPillWithTheBarOrTheColumn() {
+        #expect(SOBPill.shows(barShown: false, columnOut: false))
+        #expect(!SOBPill.shows(barShown: true, columnOut: false))
+        #expect(!SOBPill.shows(barShown: false, columnOut: true))
+    }
 }

@@ -85,6 +85,13 @@ Two files in `Sources/Fast/SOB/`, two hooks.
   - The domain opens the field on the address, as ⌘L does. Ask calls
     `browser.toggleChat()`, and shows only where Yab's chat would open (AI on,
     something to chat with).
+  - Hidden while the column is out (in its place or peeking), as with the
+    address bar: the column's plate says where you are (Sophia, 2026-12-27).
+  - At 55% until the pointer is over it, then whole, so it stays out of the
+    page's way (Sophia, 2026-12-27).
+  - A page on this Mac's own server (localhost, *.localhost, *.test, the
+    loopback) shows its whole address without the scheme, port, path and
+    query, up to 480 pt (Sophia, 2026-12-27).
   - The lock is closed only on https the page could vouch for: an untrusted
     certificate or a site flagged unsafe gets the open lock.
   - Shown only when the tab has an address, isn't blank, and Yab's address
