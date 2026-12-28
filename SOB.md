@@ -50,7 +50,7 @@ Every SOB feature ships with tests in `Tests/FastTests/SOB/` and a line here.
 The tests are what let a sync catch an upstream change that still compiles
 but breaks SOB.
 
-- **Tabless window** (SOBTabless): field style Arc and tabs in a column by default; the column put away at each launch, ⌘S brings it back. Spec: docs/superpowers/specs/2026-12-26-sob-tabless-window-design.md
+- **Tabless window** (SOBTabless): tabs in a column by default, Yab's Full field; the column put away at each launch, ⌘S brings it back. Spec: docs/superpowers/specs/2026-12-26-sob-tabless-window-design.md
 - **Glass look** (SOBGlass, SOBPill): Glass's backgrounds as a row in the Look card; the pill over the page. Spec: docs/superpowers/specs/2026-12-27-sob-glass-look-design.md
 
 ## Building and design rules

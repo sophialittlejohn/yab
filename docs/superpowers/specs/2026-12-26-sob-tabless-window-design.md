@@ -49,7 +49,8 @@ base, and SOB adds through `Sources/Fast/SOB/` and one-line hooks.
 ## Approaches
 
 1. **Reuse Yab's field (chosen by Sophia).** SOB sets Yab's own settings:
-   field style Arc and the column put away. One hook, no new UI. Search,
+   field style Arc and the column put away (Arc later dropped for Yab's
+   Full: command bar spec, 2026-12-27). One hook, no new UI. Search,
    ranking and tab switching stay Yab's.
 2. **Own SOB panel.** A command panel built to the Glass mockup, replacing
    Yab's field. It looks right from day one, but SOB then owns search, ranking
@@ -74,7 +75,8 @@ One file, `Sources/Fast/SOB/SOBTabless.swift`, and one hook.
     stays wherever ⌘S puts it.
 - **Tests** in `Tests/FastTests/SOB/SOBTablessTests.swift`, against a
   throwaway `UserDefaults` suite:
-  - a fresh store gets the field style Arc, sidebar on, column shut
+  - a fresh store gets Yab's own field style (Full since 2026-12-27; Arc
+    before), sidebar on, column shut
   - a store where she chose Full or Compact keeps that choice
   - a store where she chose the strip (`sidebar` = false) keeps it
   - a store with `sidebar.shut` = false is shut again

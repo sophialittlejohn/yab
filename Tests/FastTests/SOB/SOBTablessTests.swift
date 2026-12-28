@@ -17,7 +17,8 @@ struct SOBTablessTests {
             SOBTabless.apply(to: store, firstThisLaunch: true)
             #expect(store.bool(forKey: "sidebar") == true)
             #expect(store.bool(forKey: "sidebar.shut") == true)
-            #expect(FieldStyle.read(from: store) == .arc)
+            #expect(FieldStyle.read(from: store) == .full)
+            #expect(store.object(forKey: "field.compact") == nil)
         }
     }
 
@@ -34,7 +35,7 @@ struct SOBTablessTests {
         }
     }
 
-    @Test(arguments: [FieldStyle.full, .compact])
+    @Test(arguments: [FieldStyle.full, .compact, .arc])
     func herFieldStyleStays(_ style: FieldStyle) {
         withStore { store in
             style.save(to: store)
@@ -64,7 +65,7 @@ struct SOBTablessTests {
             store.set(false, forKey: "sidebar.shut")
             SOBTabless.apply(to: store, firstThisLaunch: false)
             #expect(store.bool(forKey: "sidebar.shut") == false)
-            #expect(FieldStyle.read(from: store) == .arc)
+            #expect(FieldStyle.read(from: store) == .full)
         }
     }
 }

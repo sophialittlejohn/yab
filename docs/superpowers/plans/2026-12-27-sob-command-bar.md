@@ -40,17 +40,17 @@
 - Consumes: `FieldStyle.read(from:)` (Prefs.swift:135): no `field.compact` → `.full`.
 - Produces: nothing new.
 
-- [ ] **Step 1: Change the tests**
+- [x] **Step 1: Change the tests**
   - `freshProfileGetsTheTablessWindow`: `#expect(FieldStyle.read(from: store) == .full)` and `#expect(store.object(forKey: "field.compact") == nil)`.
   - `herFieldStyleStays`: arguments `[FieldStyle.full, .compact, .arc]`.
-- [ ] **Step 2: Run to verify it fails**
+- [x] **Step 2: Run to verify it fails**
   Run: `swift test --filter SOBTablessTests`
   Expected: FAIL in `freshProfileGetsTheTablessWindow` (reads `.arc`).
-- [ ] **Step 3: In `SOBTabless.apply`, the absent-key loop covers `["sidebar"]` only;** update the type's doc comment ("the field is Arc's" → Yab's own field).
-- [ ] **Step 4: Run to verify it passes**
+- [x] **Step 3: In `SOBTabless.apply`, the absent-key loop covers `["sidebar"]` only;** update the type's doc comment ("the field is Arc's" → Yab's own field).
+- [x] **Step 4: Run to verify it passes**
   Run: `swift test --filter SOBTablessTests`
   Expected: all pass.
-- [ ] **Step 5: Docs, then commit**
+- [x] **Step 5: Docs, then commit**
   ```bash
   git add Sources/Fast/SOB/SOBTabless.swift Tests/FastTests/SOB/SOBTablessTests.swift docs/superpowers/specs/2026-12-26-sob-tabless-window-design.md SOB.md
   git commit -m "feat(sob): Yab's Full field is SOB's default"

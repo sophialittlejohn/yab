@@ -3,8 +3,8 @@ import YabStore
 
 /// SOB's tabless window (docs/superpowers/specs/2026-12-26-sob-tabless-window-design.md):
 /// Yab's own settings, nothing of Yab's changed. Where Sophia never chose,
-/// the field is Arc's and the tabs are in a column; at each launch the
-/// column is put away, and ⌘S brings it back.
+/// the tabs are in a column and the field is Yab's own (Full); at each
+/// launch the column is put away, and ⌘S brings it back.
 enum SOBTabless {
     /// The first `prepare` of this launch has run. Settings are read again
     /// mid-session (a sync lands, SyncCenter), and then the column stays
@@ -20,10 +20,11 @@ enum SOBTabless {
     }
 
     static func apply(to store: UserDefaults, firstThisLaunch: Bool) {
-        // Yab's own keys (Prefs.swift: FieldStyle, sidebar, sidebar.shut).
+        // Yab's own keys (Prefs.swift: sidebar, sidebar.shut). The field
+        // style is left to Yab's default, Full (command bar spec, 2026-12-27).
         // Written where absent, not registered: registered defaults are the
         // whole process's, and reached every other store Yab opens.
-        for key in ["sidebar", "field.compact", "field.arc"] where store.object(forKey: key) == nil {
+        for key in ["sidebar"] where store.object(forKey: key) == nil {
             store.set(true, forKey: key)
         }
         if firstThisLaunch { store.set(true, forKey: "sidebar.shut") }
