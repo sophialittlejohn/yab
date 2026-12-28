@@ -7,6 +7,15 @@ import SwiftUI
 struct SOBPill: View {
     let browser: Browser
     let tab: Tab
+    /// The column out over the page as a card: its own object, which the
+    /// browser's observation doesn't carry (Browser.peek).
+    @ObservedObject private var peek: SidePeek
+
+    init(browser: Browser, tab: Tab) {
+        self.browser = browser
+        self.tab = tab
+        _peek = ObservedObject(wrappedValue: browser.peek)
+    }
 
     /// What the pill says: only a site reached over http or https has one.
     struct Content: Equatable {
@@ -64,7 +73,7 @@ struct SOBPill: View {
     @State private var hovered = false
 
     var body: some View {
-        if Self.shows(barShown: browser.barShown, columnOut: browser.sideShown > 0 || browser.sidePeek),
+        if Self.shows(barShown: browser.barShown, columnOut: browser.sideShown > 0 || peek.out),
            let content = Self.content(address: tab.address, blank: tab.isBlank,
                                                                    untrusted: tab.untrusted != nil || tab.flagged != nil) {
             let surface = HUD.surface(over: tab.under)
