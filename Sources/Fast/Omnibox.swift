@@ -2091,6 +2091,7 @@ struct AddressField: NSViewRepresentable {
                 return true
             case #selector(NSResponder.moveRight(_:)) where browser.showPhone(.android):
                 return true
+            case #selector(NSResponder.moveRight(_:)) where SOBCommandBar.arrow(right: true, in: browser), #selector(NSResponder.moveLeft(_:)) where SOBCommandBar.arrow(right: false, in: browser): return true // SOB hook
             case #selector(NSResponder.moveLeft(_:)) where browser.emojiWords != nil:
                 // Across Emoji's grid, as the arrows go in any grid.
                 _ = browser.walkPlace(-1)

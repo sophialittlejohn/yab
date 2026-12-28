@@ -87,6 +87,31 @@ enum SOBCommandBar {
         return tabsFirst(list, lead: lead, open: isOpen(ObjectIdentifier(browser)), more: more)
     }
 
+    // MARK: Arrows
+
+    /// Which folder row → or ← flips, or nil to leave the key to the field:
+    /// → on the folded folder; ← on the open folder, or on a tab under it
+    /// with nothing typed (the caret has nowhere to go).
+    static func arrowFold(right: Bool, rows: [Suggestion], picked: Int?, typed: String) -> Int? {
+        guard let picked, rows.indices.contains(picked) else { return nil }
+        let row = rows[picked]
+        if row.kind == .page(folder) { return row.isOpenFolder != right ? picked : nil }
+        guard !right, typed.isEmpty, row.kind == .open,
+              let above = rows[..<picked].lastIndex(where: { $0.kind == .page(folder) }),
+              rows[above].isOpenFolder,
+              rows[above + 1 ... picked].allSatisfy({ $0.kind == .open }) else { return nil }
+        return above
+    }
+
+    /// The hook in the field's arrow keys (Omnibox): flips the folder,
+    /// choosing it, or leaves the key to the field.
+    @MainActor static func arrow(right: Bool, in browser: Browser) -> Bool {
+        guard let at = arrowFold(right: right, rows: browser.offers, picked: browser.picked, typed: browser.typed) else { return false }
+        browser.picked = at
+        toggle(in: browser)
+        return true
+    }
+
     // MARK: The fold, per window
 
     /// Windows whose folder is open; folded again when their field goes.

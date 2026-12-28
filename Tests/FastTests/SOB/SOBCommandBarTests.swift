@@ -106,4 +106,27 @@ struct SOBCommandBarTests {
                                            lead: 0, open: false, more: tabs("t4", "t5"))
         #expect(keys(many) == ["t1", "t2", "t3", "2 More Tabs", "s"])
     }
+
+    // MARK: Arrows
+
+    private func folderList(open: Bool) -> [Suggestion] {
+        [row("t1", .open), SOBCommandBar.folderRow(key: "All Tabs", count: 3, open: open)] + (open ? tabs("t2", "t3") : [])
+    }
+
+    /// → on the folded folder unfolds it; ← on the open folder, or on a tab
+    /// under it with nothing typed, folds it with the folder chosen.
+    @Test func arrowsFoldAndUnfold() {
+        #expect(SOBCommandBar.arrowFold(right: true, rows: folderList(open: false), picked: 1, typed: "") == 1)
+        #expect(SOBCommandBar.arrowFold(right: false, rows: folderList(open: true), picked: 1, typed: "") == 1)
+        #expect(SOBCommandBar.arrowFold(right: false, rows: folderList(open: true), picked: 3, typed: "") == 1)
+    }
+
+    /// Anywhere else the arrows are the field's: the caret moves.
+    @Test func arrowsElsewhereAreTheField() {
+        #expect(SOBCommandBar.arrowFold(right: true, rows: folderList(open: true), picked: 1, typed: "") == nil)
+        #expect(SOBCommandBar.arrowFold(right: false, rows: folderList(open: false), picked: 1, typed: "") == nil)
+        #expect(SOBCommandBar.arrowFold(right: false, rows: folderList(open: true), picked: 3, typed: "git") == nil)
+        #expect(SOBCommandBar.arrowFold(right: false, rows: folderList(open: true), picked: 0, typed: "") == nil)
+        #expect(SOBCommandBar.arrowFold(right: true, rows: folderList(open: false), picked: nil, typed: "") == nil)
+    }
 }

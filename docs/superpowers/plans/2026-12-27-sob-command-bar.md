@@ -126,11 +126,11 @@
 - Consumes: `browser.picked`, `browser.offers`, `browser.typed`; Task 2's `folder`, `isOpen`, `takes`.
 - Produces: `@MainActor static func arrow(right: Bool, in browser: Browser) -> Bool`: → on the folder row while folded unfolds; ← on the folder row while open, or on an `.open` row under it with nothing typed, folds and picks the folder row. Otherwise false.
 
-- [ ] **Step 1: Implement `arrow`** (it reads the live field; checked live).
-- [ ] **Step 2: The hook**: `case #selector(NSResponder.moveRight(_:)) where SOBCommandBar.arrow(right: true, in: browser), #selector(NSResponder.moveLeft(_:)) where SOBCommandBar.arrow(right: false, in: browser): return true // SOB hook`; SOB.md row `Sources/Fast/Omnibox.swift` | 1.
-- [ ] **Step 3: Run** — `scripts/sob/hooks.sh && swift test --filter SOB`; Expected: ledger agrees, all pass.
-- [ ] **Step 4: Live check:** ↓ to All Tabs, → unfolds, ↓ into the tabs, ← folds back onto All Tabs; typing "git", ← and → move the caret.
-- [ ] **Step 5: Commit** — `feat(sob): arrows fold and unfold the tabs`
+- [x] **Step 1: Implement `arrow`** (it reads the live field; checked live).
+- [x] **Step 2: The hook**: `case #selector(NSResponder.moveRight(_:)) where SOBCommandBar.arrow(right: true, in: browser), #selector(NSResponder.moveLeft(_:)) where SOBCommandBar.arrow(right: false, in: browser): return true // SOB hook`; SOB.md row `Sources/Fast/Omnibox.swift` | 1.
+- [x] **Step 3: Run** — `scripts/sob/hooks.sh && swift test --filter SOB`; Expected: ledger agrees, all pass.
+- [x] **Step 4: Live check:** ↓ to All Tabs, → unfolds, ↓ into the tabs, ← folds back onto All Tabs; typing "git", ← and → move the caret.
+- [x] **Step 5: Commit** — `feat(sob): arrows fold and unfold the tabs`
 
 ### Task 5: ⌘K opens the bar
 
