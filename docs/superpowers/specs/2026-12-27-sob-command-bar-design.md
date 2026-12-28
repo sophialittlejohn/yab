@@ -7,12 +7,17 @@ Status: draft for Sophia's approval · 2026-12-27
 Sophia Browser's command bar is how you get around: no tabs on screen, one
 bar that opens on ⌘K or ⌘T, always shows your recent tabs, and finds a tab
 as you type (Glass UI spec §5.3). SOB's tabless window (2026-12-26) already
-made Yab's Arc bar the way in; this makes it the bar Sophia asked for.
+made Yab's field the way in; this makes it the bar Sophia asked for.
+
+**Designed for Yab's Full field** (Sophia's choice, 2026-12-27: she switched
+Settings › Field style to Full and wants the bar built for it). The hooks sit
+in the list Yab builds for every style, so Arc and Compact get them too.
 
 ## Goals
 
-- **⌘K and ⌘T both open the bar**, on your recent tabs (Yab's Arc bar).
-- **Recent tabs always show:** empty, the bar lists them (Yab already does);
+- **⌘K and ⌘T both open the bar**, on your recent tabs (Yab's Full field).
+- **Recent tabs always show:** empty, the bar lists them under "Recent Tabs"
+  (Yab already does);
   typing, the open tabs that match lead the list, above search and history.
 - **Site first for ⌘K:** on a site that uses ⌘K itself (GitHub, Slack,
   Linear), ⌘K is the site's; anywhere else it opens the bar. ⌘T always opens
@@ -34,11 +39,16 @@ made Yab's Arc bar the way in; this makes it the bar Sophia asked for.
 
 ## What Yab already has (found 2026-12-27)
 
-- **The Arc bar** (`FieldStyle.arc`, SOB's default): empty ⌘T lists the tabs
-  used last, the one in front left out, five at most, each ending "Switch to
-  Tab". Typed, it shows Yab's ranked rows, five at most
-  (`Omnibox.compactRows`); an open tab that matches is a `.open` row,
-  "Switch to Tab".
+- **The Full field** (seen live 2026-12-27, Sophia's profile): ⌘T opens a
+  panel over the page. Empty, it shows headed sections: "Recent Tabs" (three
+  tabs, the one in front left out), "Frequent", "Quick Actions", "Set up
+  Yab". Typed ("sob"), it shows about nine rows with no headings: the search
+  for the words (Return's row, highlighted), "Ask Claude", "Task for Claude",
+  then the matching open tab ("Switch to Tab", a `.open` row) fourth, then
+  search suggestions and the rest. The foot reads "Open in New Tab ↩ · Open
+  Top Result ⇧↩ · Actions ⌘K".
+- **The Arc bar** (`FieldStyle.arc`) shows the same list in a smaller card,
+  five rows at most (`Omnibox.compactRows`).
 - **⌘T** is `Browser.pressNewTab()`, from File › New Tab (App.swift:97).
 - **⌘K inside the bar** is the field's own key (`Keymap` `.fieldActions`,
   `fieldKey`, FieldPlaces.swift:1983), answered before the menus.
@@ -52,9 +62,9 @@ made Yab's Arc bar the way in; this makes it the bar Sophia asked for.
 
 ## Approaches
 
-One sensible way: two hooks on Yab's Arc bar. A SOB panel was rejected for
+One sensible way: two hooks on Yab's field. A SOB panel was rejected for
 the tabless window and the reasons hold. Sophia chose: tabs as their own
-group on top while typing, and site first for ⌘K.
+group on top while typing, site first for ⌘K, and the Full field.
 
 ## The design
 
@@ -77,6 +87,8 @@ One file, `Sources/Fast/SOB/SOBCommandBar.swift`, two hooks.
   - Moves the open-tab rows (`.open`) to the top, in Yab's own order, **three
     at most**; further tab rows stay where Yab ranked them.
   - A row Yab pins first, a sum's answer, stays first, with the tabs under it.
+  - The search for the words, Ask Claude and Task for Claude come after the
+    tabs.
   - `lead` (Return's row) follows its row by id: Return does what Yab chose.
     Yab chooses "Switch to Tab" when the typed words name an open tab's
     address.
@@ -91,19 +103,33 @@ One file, `Sources/Fast/SOB/SOBCommandBar.swift`, two hooks.
   - Return's row is the same row after the move
   - no tab rows: the list unchanged
 
+### SOB's default field becomes Full
+
+The tabless window (SOBTabless) writes `field.compact` and `field.arc` = true
+into a new profile, making Arc the default. It stops writing them, so a new
+profile gets Yab's own default, Full. Profiles that already chose (Sophia's is
+Full) are untouched either way. `sidebar` and `sidebar.shut` stay as they are.
+The tabless spec and its tests change in the same commit.
+
 ### SOB.md
 
-The two hook rows (App.swift, Browser.swift) and "Command bar" in Features.
+The two hook rows (App.swift, Browser.swift) and "Command bar" in Features;
+the Tabless window line says Full, not Arc.
 
 ## Calls I made (check these)
 
-- **Three tabs at most lead while typing**, so search is at worst the fourth
-  of five rows.
-- **No "Tabs" heading.** The Arc bar has none, and each tab row already
-  ends "Switch to Tab".
+- **Three tabs at most lead while typing**, the same three Full shows under
+  "Recent Tabs" when empty, so the search, Ask Claude and Task stay in the top
+  six of about nine rows.
+- **No "Tabs" heading while typing.** Full's typed list has no headings, and
+  each tab row already ends "Switch to Tab". A heading would mean a hook in
+  Yab's row drawing, not its list.
 - **Return does what Yab picks**, not always the top row: typing "goo" and
   Return searches Google even with a Google tab on top; "google.com" and
-  Return switches to it.
+  Return switches to it. The highlight follows Return's row, so with tabs on
+  top it can sit under them (fourth, say). ⇧↩ "Open Top Result" opens the top
+  row, which is then the first tab.
+- **SOB's default field becomes Full** for new profiles, to match yours.
 - **The menu item is named "Command Bar"** in File, under New Tab.
 
 ## Left to the builder
